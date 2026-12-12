@@ -12,14 +12,9 @@ comparisons, accounting and finance specifics, and verifiable comment structure.
 ## Dimensions
 
 1. **Contribution and incremental novelty** (weight: high)
-   - What is the marginal contribution over the nearest neighbors?
-   - Compare the author's claimed contribution with what the design,
-     exhibits, and actual nearest studies establish. Use existing novelty
-     artifacts or verify relevant sources directly; a separate novelty run
-     is not a prerequisite for assessing the supplied evidence.
-   - Red flags: contribution claimed only by assertion; nearest neighbor
-     does the same thing on a different sample without a stated reason why
-     that is a contribution.
+   - Compare the author's claim with what the design, exhibits, and actual
+     nearest studies establish. Use the [contribution questions](#contribution-questions)
+     to identify the difference that matters for this paper.
 
 2. **Theory and hypothesis development** (weight: high)
    - Mechanism stated before prediction; constructs defined at the depth
@@ -54,11 +49,31 @@ comparisons, accounting and finance specifics, and verifiable comment structure.
    - State a fit judgment when it is within scope. Recommend alternative
      venues only when requested, using actual relevant literature.
 
+## Contribution questions
+
+Use these only when a journal review covers contribution. Choose the questions
+that bear on the paper's argument. Report the implications together, without
+six separate scores or comments.
+
+1. What did the closest published and working papers already establish about this question?
+2. Which finding would change a reader's prior expectation, and in what direction or by how much?
+3. What feature of the setting, data, or design lets the authors learn something the closest studies could not?
+4. What would the proposed mechanism predict in another setting, and which conditions must hold there?
+5. Which comparison or exhibit distinguishes that explanation from the strongest competing account?
+6. What is the strongest conclusion the evidence supports for the population, outcome, and period studied?
+
+Name the actual comparisons. Trace each relevant prior result to the study,
+version, and passage or exhibit supporting it. Use existing novelty evidence
+or check the sources directly. If the closest work is unclear, search for
+it before judging priority. When access or search coverage limits the
+comparison, mark `EVIDENCE_GAP` and qualify the claim. A title match alone
+cannot establish duplication, and an empty search cannot establish novelty.
+
 ## Recommendation Scale
 
-- **ready to submit** — no P0; journal fit adequate when it is in scope
-- **minor revision before submission** — no P0 in design/contribution; exposition or robustness gaps remain
-- **major revision before submission** — P0 in design, execution, or contribution framing
+- **ready to submit** — no open P0 or decisive evidence gap, with adequate fit when in scope
+- **minor revision before submission** — no open P0, with limited exposition or robustness issues
+- **major revision before submission** — a correctable P0 remains
 - **not ready for this journal** — fatal design/contribution issue, or fit fails; say which and why
 
 ## Comment Shape

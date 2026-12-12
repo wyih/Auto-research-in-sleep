@@ -2,7 +2,9 @@
 
 ## Overview
 
-Use this rubric for master's thesis review only.
+Use this rubric for master's thesis review only. Use scores, weights, and
+decision bands only on request or when the supplied form requires them.
+An unresolved P0 blocks a submission-ready verdict at any score.
 
 Evaluation dimensions:
 
@@ -157,6 +159,6 @@ When evidence is incomplete, append `EVIDENCE_GAP` to that statement.
 
 Example:
 
-- "Claim on innovation degree remains uncertain due to missing robustness appendix. EVIDENCE_GAP"
+- "I could not check the sensitivity of Table 4 to sample exclusions because Appendix B was unavailable. EVIDENCE_GAP"
 
 This prevents overconfident judgments and preserves auditability.
