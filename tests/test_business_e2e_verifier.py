@@ -45,6 +45,57 @@ class EvidenceFixture:
     def kimi_run(self) -> Path:
         return self.evidence_root / "kimi" / self.run.name
 
+    def add_p5(self, skills: list[str], *, runtime: str = "codex", version: str | None = None) -> Path:
+        p5 = (self.run if runtime == "codex" else self.kimi_run) / "p5"
+        p5.mkdir(parents=True)
+        manifest = p5 / f"installed-skills-{runtime}.txt"
+        manifest.write_text(
+            "version\t1\nrepo_root\t/repo\nproject_root\t/project\n"
+            "kind\tname\tsource_rel\ttarget_rel\tmode\n"
+            + "".join(
+                f"skill\t{name}\tskills/skills-{runtime}/{name}\t.agents/skills/{name}\tsymlink\n"
+                for name in skills
+            )
+            + "support\tshared-references\tskills/shared-references\t.agents/skills/shared-references\tsymlink\n",
+            encoding="utf-8",
+        )
+        raw = p5 / "discovery.txt"
+        raw.write_text("".join(f"{name}\t/path/{name}\n" for name in reversed(skills)), encoding="utf-8")
+        install = {
+            "status": "pass",
+            "selection": {"group": "business-research"},
+            "manifest": {
+                "path": str(manifest.relative_to(self.repo)),
+                "sha256": sha256(manifest),
+                "skill_count": len(skills),
+                "support_count": 1,
+                "exact_portable_set": True,
+            },
+            "filesystem_verification": {"broken_symlinks": 0},
+            "portable_skills": skills,
+        }
+        if version:
+            install["package_version"] = version
+        validation = {
+            "status": "pass",
+            "mirror": {"result": "pass", "portable_skills": len(skills)},
+            "inventory": {"result": "pass"},
+            "shell_syntax": {"result": "pass"},
+            "skill_validation": {"failed": 0, "package_count": len(skills)},
+            "pytest": {"failed": 0},
+        }
+        discovery = {
+            "status": "pass",
+            "runtime": runtime,
+            "exact_portable_set": True,
+            "discovered_count": len(skills),
+            "portable_skills": list(reversed(skills)),
+            "raw_output": {"path": raw.name, "sha256": sha256(raw), "bytes": raw.stat().st_size},
+        }
+        for name, data in (("install", install), ("validation", validation), (f"{runtime}-discovery", discovery)):
+            (p5 / f"{name}-receipt.json").write_text(json.dumps(data), encoding="utf-8")
+        return p5
+
     def add_codex_portal(self, site: str, *, recorded_rows: int | None = None) -> Path:
         return self._add_portal(site, "codex", recorded_rows=recorded_rows)
 
@@ -195,6 +246,178 @@ class EvidenceFixture:
         rows = self.manifest_rows if runtime == "codex" else self.kimi_manifest_rows
         manifest = run / "cn-data" / "DATA_MANIFEST.md"
         manifest.write_text("# DATA_MANIFEST\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+class P5VerifierTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.fixture = EvidenceFixture(Path(folder.name).resolve())
+        self.catalog = REPO_ROOT / "tools" / "skill-groups.tsv"
+        self.current = [
+            fields[1]
+            for line in self.catalog.read_text(encoding="utf-8").splitlines()
+            if (fields := line.split("\t"))[0] == "skill" and fields[2] == "business-research"
+        ]
+        self.pre_v09 = [
+            name
+            for name in self.current
+            if name not in {"business-public-data", "business-research-talk", "business-text-measures"}
+        ]
+        self.historical = [name for name in self.pre_v09 if name != "business-prereview"]
+
+    def gate(self, runtime: str = "codex") -> verifier.Gate:
+        report = verifier.verify_business_e2e(
+            self.fixture.repo, self.fixture.evidence_root, self.fixture.run.name, runtime=runtime
+        )
+        return report.runtimes[runtime]["stages"]["P5"]
+
+    def test_p5_uses_each_runs_verified_manifest_including_unversioned_history(self) -> None:
+        self.assertEqual(len(self.current), 28)
+        self.assertEqual(len(self.historical), 24)
+        self.fixture.add_p5(self.historical)
+        self.fixture.add_p5(self.current, runtime="kimi", version="business-research-suite-v0.13.0")
+        report = verifier.verify_business_e2e(self.fixture.repo, self.fixture.evidence_root, runtime="all")
+        for runtime in ("codex", "kimi"):
+            gate = report.runtimes[runtime]["stages"]["P5"]
+            self.assertEqual(gate.status, "PASS", gate.summary)
+
+    def test_p5_compares_both_lists_to_manifest_even_when_flags_and_counts_match(self) -> None:
+        p5 = self.fixture.add_p5(self.historical)
+        paths = [p5 / "install-receipt.json", p5 / "codex-discovery-receipt.json"]
+        original = [path.read_text(encoding="utf-8") for path in paths]
+        tail = self.historical[1:]
+        cases = {
+            "impostor": ["impostor", *tail],
+            "duplicate": [tail[0], *tail],
+            "missing": None,
+            "non-string": [{}, *tail],
+            "non-list": " ".join(self.historical),
+            "extra": [*self.historical, tail[0]],
+        }
+        for targets in ((0,), (1,), (0, 1)):
+            for mutation, names in cases.items():
+                with self.subTest(targets=targets, mutation=mutation):
+                    for index, path in enumerate(paths):
+                        data = json.loads(original[index])
+                        if index in targets:
+                            if names is None:
+                                del data["portable_skills"]
+                            else:
+                                data["portable_skills"] = names
+                        path.write_text(json.dumps(data), encoding="utf-8")
+                    self.assertEqual(self.gate().status, "FAIL")
+
+    def test_p5_rechecks_actual_manifest_membership_counts_and_hash(self) -> None:
+        p5 = self.fixture.add_p5(self.historical)
+        manifest = p5 / "installed-skills-codex.txt"
+        original = manifest.read_text(encoding="utf-8")
+        first_skill = next(line for line in original.splitlines() if line.startswith("skill\t"))
+        path = p5 / "install-receipt.json"
+        install = json.loads(path.read_text(encoding="utf-8"))
+        original_hash = sha256(manifest)
+        for mutation, content in (
+            ("stale hash", original.replace("/repo", "/changed")),
+            ("duplicate", original.replace(self.historical[0], self.historical[1])),
+            ("duplicate before header", original.replace("kind\t", f"{first_skill}\nkind\t")),
+            ("impostor", original.replace(self.historical[0], "impostor")),
+            ("version mismatch", original.replace("kind\t", "package_version\tv0.13.0\nkind\t")),
+            ("missing support", original.split("support\t")[0]),
+            ("empty name", original.replace(self.historical[0], "")),
+            ("invalid encoding", None),
+        ):
+            with self.subTest(mutation=mutation):
+                manifest.write_bytes(content.encode() if content is not None else b"\xff")
+                install["manifest"]["sha256"] = original_hash if mutation == "stale hash" else sha256(manifest)
+                path.write_text(json.dumps(install), encoding="utf-8")
+                self.assertEqual(self.gate().status, "FAIL")
+
+    def test_p5_requires_the_manifest_from_this_run(self) -> None:
+        p5 = self.fixture.add_p5(self.historical)
+        manifest = p5 / "installed-skills-codex.txt"
+        other = self.fixture.evidence_root / "other-run" / manifest.name
+        other.parent.mkdir()
+        manifest.rename(other)
+        self.assertEqual(self.gate().status, "FAIL")
+        path = p5 / "install-receipt.json"
+        install = json.loads(path.read_text(encoding="utf-8"))
+        install["manifest"]["path"] = str(other.relative_to(self.fixture.repo))
+        path.write_text(json.dumps(install), encoding="utf-8")
+        self.assertEqual(self.gate().status, "FAIL")
+
+    def test_p5_rejects_empty_or_duplicate_manifests_even_if_all_receipts_agree(self) -> None:
+        self.fixture.add_p5([])
+        self.fixture.add_p5([*self.current, self.current[0]], runtime="kimi")
+        for runtime in ("codex", "kimi"):
+            self.assertEqual(self.gate(runtime).status, "FAIL")
+
+    def test_p5_rejects_inconsistent_counts_versions_and_self_reports(self) -> None:
+        p5 = self.fixture.add_p5(self.historical)
+        for receipt, fields, value in (
+            ("install", ("manifest", "skill_count"), len(self.historical) - 1),
+            ("install", ("manifest", "exact_portable_set"), False),
+            ("install", ("manifest", "sha256"), None),
+            ("install", ("package_version",), "v0.13.0"),
+            ("validation", ("mirror", "portable_skills"), len(self.current)),
+            ("validation", ("skill_validation", "package_count"), len(self.current)),
+            ("codex-discovery", ("discovered_count",), len(self.current)),
+            ("codex-discovery", ("discovered_count",), float(len(self.historical))),
+            ("codex-discovery", ("exact_portable_set",), False),
+            ("codex-discovery", ("raw_output", "sha256"), "0" * 64),
+            ("codex-discovery", ("suite_version",), "0.12.0"),
+        ):
+            with self.subTest(receipt=receipt, fields=fields, value=value):
+                path = p5 / f"{receipt}-receipt.json"
+                original = path.read_text(encoding="utf-8")
+                data = json.loads(original)
+                target = data if len(fields) == 1 else data[fields[0]]
+                target[fields[-1]] = value
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertEqual(self.gate().status, "FAIL")
+                path.write_text(original, encoding="utf-8")
+
+    def test_p5_versioned_set_and_version_agreement(self) -> None:
+        p5 = self.fixture.add_p5(self.pre_v09, version="v0.8.0")
+        self.assertEqual(self.gate().status, "PASS")
+        receipt = p5 / "codex-discovery-receipt.json"
+        discovery = json.loads(receipt.read_text(encoding="utf-8"))
+        discovery["release_tag"] = "business-research-suite-v0.7.0"
+        receipt.write_text(json.dumps(discovery), encoding="utf-8")
+        self.assertEqual(self.gate().status, "FAIL")
+
+    def test_p5_rejects_consistent_impostor_against_identified_package(self) -> None:
+        skills = [*self.current[:-1], "impostor"]
+        self.fixture.add_p5(skills, version="v0.13.0")
+        self.assertEqual(self.gate().status, "FAIL")
+
+    def test_p5_rechecks_hash_linked_package_catalog_for_unversioned_run(self) -> None:
+        p5 = self.fixture.add_p5(self.historical)
+        catalog = self.fixture.repo / "tools" / "skill-groups.tsv"
+        catalog.parent.mkdir()
+        shutil.copyfile(self.catalog, catalog)
+        path = p5 / "validation-receipt.json"
+        validation = json.loads(path.read_text(encoding="utf-8"))
+        validation["source_hashes"] = {"tools/skill-groups.tsv": sha256(catalog)}
+        path.write_text(json.dumps(validation), encoding="utf-8")
+        self.assertEqual(self.gate().status, "FAIL")
+        catalog.write_text("".join(f"skill\t{name}\tbusiness-research\t-\n" for name in self.historical))
+        self.assertEqual(self.gate().status, "FAIL")  # Stale source hash still blocks acceptance.
+        validation["source_hashes"] = {"tools/skill-groups.tsv": sha256(catalog)}
+        path.write_text(json.dumps(validation), encoding="utf-8")
+        self.assertEqual(self.gate().status, "PASS")
+
+    def test_p5_reads_hash_linked_mirror_declaration_without_importing_it(self) -> None:
+        p5 = self.fixture.add_p5(self.current)
+        mirror = self.fixture.repo / "tools" / "sync_business_portable_mirror.py"
+        mirror.parent.mkdir()
+        path = p5 / "validation-receipt.json"
+        validation = json.loads(path.read_text(encoding="utf-8"))
+        for skills, expected in ((self.current, "PASS"), (self.historical, "FAIL"), ([], "FAIL")):
+            with self.subTest(expected=expected, count=len(skills)):
+                mirror.write_text(f"PORTABLE_SKILLS = {tuple(skills)!r}\nraise AssertionError\n", encoding="utf-8")
+                validation["source_hashes"] = {"tools/sync_business_portable_mirror.py": sha256(mirror)}
+                path.write_text(json.dumps(validation), encoding="utf-8")
+                self.assertEqual(self.gate().status, expected)
 
 
 class BusinessE2EVerifierTests(unittest.TestCase):

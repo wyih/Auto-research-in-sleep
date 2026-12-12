@@ -10,6 +10,7 @@ from the trusted host adapters: Codex native Chrome or Kimi WebBridge.
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import hashlib
 import io
@@ -1860,25 +1861,150 @@ def _browser_gate(context: Context, stage: str, site: str, runtime: str) -> Gate
     return Gate.from_checks(name, checks)
 
 
-def _p5_shared_gate(context: Context) -> Gate:
+P5_PACKAGE_CATALOG = Path(__file__).resolve().parents[1] / "tools/skill-groups.tsv"
+P5_MIRROR_NAME = "sync_business_portable_mirror.py"
+
+
+@dataclass(frozen=True)
+class _P5SharedGate(Gate):
+    # Keep the verified roster with its run, without adding it to the public report.
+    skills: frozenset[str]
+    versions: frozenset[str]
+
+
+def _p5_names(value: object) -> frozenset[str]:
+    # Use the installer's name grammar, preserving case and spelling.
+    if not isinstance(value, list) or not all(
+        isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) for name in value
+    ):
+        return frozenset()
+    names = frozenset(value)
+    return names if len(names) == len(value) else frozenset()
+
+
+def _p5_membership(label: str, reported: object, installed: frozenset[str]) -> Check:
+    names = _p5_names(reported)
+    if not names:
+        return Check(label, "FAIL", "portable_skills must be a nonempty list of unique skill names")
+    if names != installed:
+        detail = f"missing={len(installed - names)}, extra={len(names - installed)}"
+        return Check(label, "FAIL", f"installation manifest mismatch: {detail}")
+    return Check(label, "PASS", f"{len(names)} unique skills match the installation manifest")
+
+
+def _p5_install_manifest(
+    install: Receipt, context: Context, checks: list[Check]
+) -> tuple[frozenset[str], Mapping[str, str]]:
+    manifest = _mapping(install.data.get("manifest"))
+    artifact = _verify_artifact(_artifact_mapping(manifest), install.path, context)
+    checks.append(artifact)
+    if artifact.status != "PASS":
+        return frozenset(), {}
+    path = _resolve_path(manifest.get("path"), install.path, context)
+    label = "P5 install manifest"
+    if path is None or not path.is_relative_to(context.run_dir):
+        checks.append(Check(label, "FAIL", "installation manifest is outside this run"))
+        return frozenset(), {}
+    try:
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != str(manifest.get("sha256")).lower():
+            checks.append(Check(label, "FAIL", "installation manifest changed during verification"))
+            return frozenset(), {}
+        lines = data.decode("utf-8-sig").splitlines()
+    except (OSError, UnicodeError) as error:
+        checks.append(Check(label, "FAIL", f"unreadable installation manifest: {type(error).__name__}"))
+        return frozenset(), {}
+
+    # The installer's version is the TSV format, independent of the Suite release.
+    header = "kind\tname\tsource_rel\ttarget_rel\tmode"
+    if not lines or lines[0] != "version\t1" or header not in lines:
+        checks.append(Check(label, "FAIL", "missing or unsupported installer TSV header"))
+        return frozenset(), {}
+    start = lines.index(header)
+    metadata = [line.split("\t") for line in lines[:start]]
+    rows = [line.split("\t") for line in lines[start + 1:]]
+    if (
+        any(len(row) != 2 or row[0] in {"skill", "support", "kind"} for row in metadata)
+        or len(dict(metadata)) != len(metadata)
+        or any(len(row) != 5 or row[0] not in {"skill", "support"} for row in rows)
+    ):
+        checks.append(Check(label, "FAIL", "malformed installer TSV entry"))
+        return frozenset(), {}
+    skills = _p5_names([row[1] for row in rows if row[0] == "skill"])
+    if not skills:
+        checks.append(Check(label, "FAIL", "missing, malformed or duplicate installed skill names"))
+        return frozenset(), {}
+    support_count = sum(row[0] == "support" for row in rows)
+    checks.append(
+        _bool_check(
+            "P5 install manifest counts",
+            len(skills) == _numeric(manifest, "skill_count")
+            and support_count == _numeric(manifest, "support_count"),
+        )
+    )
+    checks.append(_p5_membership("P5 install skill membership", install.data.get("portable_skills"), skills))
+    return skills, dict(metadata)
+
+
+def _p5_versions(*records: Mapping[str, Any]) -> frozenset[str]:
+    return frozenset(
+        re.sub(r"^(?:business-research-suite-(?:kimi-)?)?v?", "", str(record[key]))
+        for record in records
+        for key in ("package_version", "suite_version", "release_tag")
+        if key in record
+    )
+
+
+def _p5_package_check(
+    skills: frozenset[str], *, path: Path = P5_PACKAGE_CATALOG, versions: frozenset[str] = frozenset()
+) -> Check:
+    label = "P5 Suite release" if versions else f"P5 package membership ({path.name})"
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        if path.name == P5_MIRROR_NAME:
+            # Read the recorded package declaration without executing evidence as Python.
+            declarations = [
+                node.value
+                for node in ast.parse(text).body
+                if isinstance(node, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "PORTABLE_SKILLS" for t in node.targets)
+            ]
+            if len(declarations) != 1 or not isinstance(declarations[0], (ast.Tuple, ast.List)):
+                return Check(label, "FAIL", "missing or ambiguous PORTABLE_SKILLS declaration")
+            names = list(ast.literal_eval(declarations[0]))
+        else:
+            names = [
+                row[1]
+                for line in text.splitlines()
+                if len(row := line.split("\t")) >= 3 and row[0] == "skill" and row[2] == "business-research"
+            ]
+    except (OSError, SyntaxError, ValueError, TypeError) as error:
+        return Check(label, "FAIL", f"unreadable package roster: {type(error).__name__}")
+    expected = _p5_names(names)
+    if versions:
+        version = next(iter(versions))
+        if len(versions) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            return Check(label, "FAIL", "inconsistent or invalid Suite release identifiers")
+        # The first Suite tags (v0.5–v0.8) predate the three v0.9 additions.
+        if re.fullmatch(r"0\.[5-8]\.\d+", version):
+            expected = expected - {"business-public-data", "business-research-talk", "business-text-measures"}
+    if not expected or skills != expected:
+        return Check(label, "FAIL", "installed skill names differ from the package roster")
+    return Check(label, "PASS", f"package roster matches all {len(skills)} installed skills")
+
+
+def _p5_shared_gate(context: Context) -> _P5SharedGate:
     checks: list[Check] = []
+    skills: frozenset[str] = frozenset()
+    versions: frozenset[str] = frozenset()
     install_path = context.run_dir / "p5/install-receipt.json"
     install, loaded = _load_receipt(install_path, "P5 install receipt")
     checks.append(loaded)
     if install:
         checks.append(_receipt_status(install, "status"))
         manifest = _mapping(install.data.get("manifest"))
-        if manifest:
-            checks.append(_verify_artifact(_artifact_mapping(manifest), install.path, context))
-            resolved = _resolve_path(manifest.get("path"), install.path, context)
-            if resolved and resolved.is_file():
-                lines = resolved.read_text(encoding="utf-8").splitlines()
-                skill_count = sum(line.startswith("skill\t") for line in lines)
-                support_count = sum(line.startswith("support\t") for line in lines)
-                expected = (manifest.get("skill_count"), manifest.get("support_count"))
-                checks.append(
-                    _bool_check("P5 install manifest counts", (skill_count, support_count) == expected)
-                )
+        skills, metadata = _p5_install_manifest(install, context, checks)
+        versions = _p5_versions(install.data, manifest, metadata)
         fs = _mapping(install.data.get("filesystem_verification"))
         checks.extend(
             [
@@ -1896,6 +2022,7 @@ def _p5_shared_gate(context: Context) -> Gate:
     checks.append(loaded)
     if validation:
         checks.append(_receipt_status(validation, "status"))
+        versions |= _p5_versions(validation.data)
         for key in ("mirror", "inventory", "shell_syntax"):
             checks.append(
                 _bool_check(f"P5 {key}", _nested(validation.data, key, "result") == "pass")
@@ -1909,11 +2036,21 @@ def _p5_shared_gate(context: Context) -> Gate:
                 _bool_check("P5 pytest failures", _nested(validation.data, "pytest", "failed") == 0),
             ]
         )
+        for section, field in (("mirror", "portable_skills"), ("skill_validation", "package_count")):
+            record = _mapping(validation.data.get(section))
+            if skills and field in record:
+                checks.append(_bool_check(f"P5 {section} {field}", _numeric(record, field) == len(skills)))
         for raw_path, digest in _mapping(validation.data.get("source_hashes")).items():
-            checks.append(
-                _verify_artifact({"path": raw_path, "sha256": digest}, validation.path, context)
-            )
-    return Gate.from_checks("P5", checks)
+            source = _verify_artifact({"path": raw_path, "sha256": digest}, validation.path, context)
+            checks.append(source)
+            if source.status == "PASS" and skills and Path(raw_path).name in {P5_PACKAGE_CATALOG.name, P5_MIRROR_NAME}:
+                catalog = _resolve_path(raw_path, validation.path, context)
+                if catalog:
+                    checks.append(_p5_package_check(skills, path=catalog))
+    if versions and skills:
+        checks.append(_p5_package_check(skills, versions=versions))
+    gate = Gate.from_checks("P5", checks)
+    return _P5SharedGate(gate.name, gate.status, gate.summary, gate.checks, skills, versions)
 
 
 def _p5_runtime_gate(context: Context, runtime: str, shared: Gate) -> Gate:
@@ -1923,14 +2060,25 @@ def _p5_runtime_gate(context: Context, runtime: str, shared: Gate) -> Gate:
     if receipt:
         checks.append(_receipt_status(receipt, "status"))
         checks.append(_bool_check(f"P5 {runtime} runtime identity", _normalize_runtime(receipt.data) == runtime))
-        checks.extend(
-            [
-                _bool_check(f"P5 {runtime.capitalize()} exact set", receipt.data.get("exact_portable_set")),
-                _bool_check(f"P5 {runtime.capitalize()} discovered count", receipt.data.get("discovered_count") == 24),
-            ]
-        )
-        raw = receipt.data.get("raw_output")
-        if isinstance(raw, dict):
+        label = f"P5 {runtime.capitalize()}"
+        checks.append(_bool_check(f"{label} exact set", receipt.data.get("exact_portable_set")))
+        if isinstance(shared, _P5SharedGate) and shared.skills:
+            reported = receipt.data.get("portable_skills")
+            checks.append(_p5_membership(f"{label} skill membership", reported, shared.skills))
+            checks.append(
+                _bool_check(
+                    f"{label} discovered count",
+                    isinstance(reported, list)
+                    and len(reported) == _numeric(receipt.data, "discovered_count") == len(shared.skills),
+                )
+            )
+            versions = _p5_versions(receipt.data)
+            if versions:
+                checks.append(_p5_package_check(shared.skills, versions=shared.versions | versions))
+        else:
+            checks.append(Check(f"{label} skill membership", "INCOMPLETE", "no verified installation roster"))
+        if "raw_output" in receipt.data:
+            raw = _mapping(receipt.data["raw_output"])
             checks.append(_verify_artifact(_artifact_mapping(raw), receipt.path, context))
     return Gate.from_checks("P5", checks)
 

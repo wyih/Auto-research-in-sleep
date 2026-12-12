@@ -66,3 +66,10 @@ acceptance/business-e2e/<run-id>/
 ```
 
 The summary must state `pass`, `fail`, `blocked`, or `not_run` for every row and link to the evidence. Release requires all required rows to be `pass`; access-dependent blockers remain visible until resolved.
+
+
+## Discovery evidence by release
+
+P5 verifies the installed skill names from the hashed installer manifest against the installation receipt and each runtime's actual discovery list. Include the `suite_version` or `release_tag` for new runs and keep the version's catalog with its source hashes. Counts alone do not establish membership. A July 2026 receipt covers only the skills in that run. A current full business group contains 28 skills plus shared support. Record add-ons separately from the default group test.
+
+For an empirical package, follow the [replication procedure](../skills/data-analysis-bridge/references/replication.md). The output checker records whether each file was produced by this execution. Preserve the data scope and separately compare table cells, figures and named manuscript values with the intended specification. Synthetic checks cannot verify the study's results.
