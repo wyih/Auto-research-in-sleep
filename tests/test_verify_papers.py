@@ -208,3 +208,19 @@ def test_returned_entry_matches_versioned_and_legacy_ids(monkeypatch):
     result = mod._verify_arxiv_batch_with_retry(["1706.03762v5", "cs/0601001", "2501.12345"])
 
     assert result == {"1706.03762v5": "verified", "cs/0601001": "verified", "2501.12345": "verified"}
+
+
+def test_only_ambiguous_old_hits_are_rechecked_and_then_cached(monkeypatch):
+    mod = load_module()
+    cache = {"arxiv:" + aid: {"status": "verified"} for aid in ("2501.1234", "2501.12345", "1101.1111")}
+    papers = [mod.PaperInput(id=aid, arxiv_id=aid)
+              for aid in ("2501.1234v3", "2501.12345", "1101.1111")]
+    calls = _patch_http_get(monkeypatch, mod, [(200, "<feed><entry><id>https://arxiv.org/abs/2501.12345v1</id>"
+                                               "</entry><entry><id>https://arxiv.org/abs/1101.1111v2</id>"
+                                               "</entry></feed>")])
+    for _ in range(2):
+        results = mod.verify_papers(papers, arxiv_batch_size=10, fuzzy_threshold=0.9,
+                                    user_email="a@b.c", cache=cache)
+        assert [r.status for r in results] == ["unverified", "verified", "verified"]
+    assert calls["n"] == 1
+    assert cache["arxiv:2501.12345"] == {"status": "verified"}

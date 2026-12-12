@@ -148,7 +148,7 @@ implementation of paper ingest in ARIS (per
 
 1. **Fetch metadata** — queries the arXiv Atom API when `--arxiv-id` is given
 2. **Generate slug** — `<first_author_last_name><year>_<keyword>`
-3. **Check dedup** — skip an existing page unless `--update-on-exist`
+3. **Check identity** — for arXiv papers, match the entire ID in the page header, ignoring the version suffix. Body links are citations. Add the paper’s own ID to the header of a hand-written page before refreshing it. A filename collision gets a separate page. Explicit `--update-on-exist` saves the prior contents under `history/papers/<slug>/` before replacing a matched paper.
 4. **Create page** — `papers/<slug>.md` with the schema below
 5. **Rebuild `index.md`** and `query_pack.md`
 6. **Append `log.md`**

@@ -598,9 +598,8 @@ def fetch_arxiv_metadata(arxiv_id: str, timeout: float = 15.0) -> dict:
         raise RuntimeError(f"arXiv API returned no entry for {aid}")
 
     meta = _parse_arxiv_entry(entry)
-    # The single-id query is authoritative for the id even if <id> parsing
-    # came up empty (e.g. malformed feed); keep the caller's normalized id.
-    meta["arxiv_id"] = aid
+    if meta["arxiv_id"] != aid:
+        raise RuntimeError(f"arXiv returned no matching entry for {aid}")
     return meta
 
 
@@ -678,23 +677,33 @@ def _parse_paper_frontmatter(text: str) -> dict | None:
 
 
 def _find_existing_page_by_arxiv(wiki_root: Path, arxiv_id: str) -> Path | None:
-    papers = wiki_root / "papers"
-    if not papers.exists():
-        return None
-    for p in papers.glob("*.md"):
-        text = _read_wiki_text(p)
-        meta = _parse_paper_frontmatter(text)
-        if meta is not None:
-            stored_id = meta.get("arxiv")
-            if stored_id and stored_id != "null" and _normalize_arxiv_id(stored_id) == arxiv_id:
-                return p
+    """Only a page's own metadata can authorize a skip or an update."""
+    for path in (wiki_root / "papers").glob("*.md"):
+        if path.is_symlink():
             continue
-        # Hand-written pages without frontmatter may identify the paper in the body.
-        if re.search(r'arxiv:\s*["\']?' + re.escape(arxiv_id) + r'(?!\d)', text):
-            return p
-        if re.search(r"arxiv\.org/abs/" + re.escape(arxiv_id) + r"(?!\d)", text):
-            return p
+        stored_id = _load_paper_frontmatter(path).get("arxiv")
+        if stored_id and stored_id != "null" and _normalize_arxiv_id(stored_id) == arxiv_id:
+            return path
     return None
+
+
+def _paper_destination(root: Path, slug: str, meta: dict) -> Path:
+    """Resolve filename collisions without treating a short slug as identity."""
+    path = root / "papers" / f"{slug}.md"
+    suffix = 2
+    while path.is_symlink() or path.exists():
+        if not path.is_symlink() and not meta.get("arxiv_id"):
+            previous = _load_paper_frontmatter(path)
+            if previous.get("arxiv") in (None, "", "null"):
+                old_doi = previous.get("doi", "null").casefold()
+                if meta.get("doi"):
+                    if meta["doi"].casefold() == old_doi:
+                        return path
+                elif old_doi in ("", "null") and previous.get("title") == _yaml_quote(meta["title"])[1:-1]:
+                    return path
+        path = root / "papers" / f"{slug}_{suffix}.md"
+        suffix += 1
+    return path
 
 
 def _render_paper_page(meta: dict, slug: str, thesis: str, tags: list[str]) -> str:
@@ -817,7 +826,9 @@ def ingest_paper(wiki_root: str, *, arxiv_id: str = "", title: str = "",
             # Batch path (sync): metadata already fetched in one id_list call;
             # skip the per-id network round-trip entirely.
             meta = dict(prefetched_meta)
-            meta.setdefault("arxiv_id", aid)
+            if _normalize_arxiv_id(meta.get("arxiv_id") or aid) != aid:
+                raise RuntimeError(f"Prefetched arXiv metadata does not match {aid}")
+            meta["arxiv_id"] = aid
         else:
             try:
                 meta = fetch_arxiv_metadata(aid)
@@ -861,7 +872,8 @@ def ingest_paper(wiki_root: str, *, arxiv_id: str = "", title: str = "",
         slug = existing.stem
         was_update = True
     else:
-        page_path = root / "papers" / f"{slug}.md"
+        page_path = _paper_destination(root, slug, meta)
+        slug = page_path.stem
         if page_path.exists():
             if not update_on_exist:
                 append_log(str(root), f"ingest_paper: skipped existing paper "
@@ -873,7 +885,15 @@ def ingest_paper(wiki_root: str, *, arxiv_id: str = "", title: str = "",
             was_update = False
 
     rendered = _render_paper_page(meta, slug, thesis, tags)
-    page_path.write_text(rendered, encoding="utf-8")
+    if was_update:
+        # Keep the prior version (including hand-written notes) out of index
+        # scans. A backup failure must leave the existing page untouched.
+        backup = root / "history" / "papers" / slug
+        backup.mkdir(parents=True, exist_ok=True)
+        with (backup / f"{time.time_ns()}.md").open("xb") as copy:
+            copy.write(page_path.read_bytes())
+    with page_path.open("w" if was_update else "x", encoding="utf-8") as out:
+        out.write(rendered)
 
     # Rebuild derived artifacts
     rebuild_index(str(root))

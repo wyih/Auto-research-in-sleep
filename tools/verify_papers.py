@@ -119,6 +119,7 @@ _s2_last_call = 0.0
 DEFAULT_BATCH_SIZE = 40
 DEFAULT_FUZZY_THRESHOLD = 0.6
 DEFAULT_CACHE_TTL_DAYS = 30
+ARXIV_MATCH_RULE = "whole-id-v1"
 DEFAULT_HALLUCINATION_WARN_THRESHOLD = 0.2
 
 def _arxiv_user_agent() -> str:
@@ -317,7 +318,7 @@ def _verify_arxiv_batch_with_retry(batch: list[str]) -> dict[str, str]:
             for bid in base_ids:
                 # Anchor the match: a bare substring test lets the 4-digit id
                 # `2501.1234` match the feed entry of the real `2501.12345`.
-                if re.search(rf"<id>http://arxiv\.org/abs/{re.escape(bid)}(v\d+)?</id>", body):
+                if re.search(rf"<id>\s*https?://arxiv\.org/abs/{re.escape(bid)}(?:v\d+)?\s*</id>", body):
                     found.add(bid)
             return {
                 orig: "verified" if normalize_arxiv_id(orig)[0] in found else "unverified"
@@ -452,9 +453,13 @@ def verify_papers(
 
     for p in papers:
         key = cache_key_for(p)
-        # a cached verify_pending is a past outage, not an answer — ask again
-        if cache is not None and key and key in cache and cache[key].get("status") != "verify_pending":
-            cached = cache[key]
+        cached = cache.get(key) if cache is not None and key else None
+        # Older code accepted a four-digit suffix when the returned paper had
+        # five digits. Recheck only those ambiguous hits, on demand, once.
+        suspect = (cached and cached.get("status") == "verified"
+                   and re.fullmatch(r"arxiv:\d{4}\.\d{4}", key)
+                   and cached.get("match_rule") != ARXIV_MATCH_RULE)
+        if cached and cached.get("status") != "verify_pending" and not suspect:
             results[p.id] = PaperResult(
                 id=p.id,
                 status=cached["status"],
@@ -492,6 +497,7 @@ def verify_papers(
                 )
                 if cache is not None:
                     cache[f"arxiv:{base_id}"] = {
+                        "match_rule": ARXIV_MATCH_RULE,
                         "status": status,
                         "method": "arxiv" if status == "verified" else None,
                         "confidence": "high" if status == "verified" else None,

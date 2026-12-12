@@ -34,11 +34,11 @@ def test_truncated_id_does_not_match_existing_page(tmp_path: Path) -> None:
     assert rw._find_existing_page_by_arxiv(root, "2307.0317") is None
 
 
-def test_url_reference_matches_whole_id_with_optional_version(tmp_path: Path) -> None:
+def test_header_url_matches_whole_id_with_optional_version(tmp_path: Path) -> None:
     root = tmp_path / "research-wiki"
     rw.init_wiki(str(root))
     page = root / "papers" / "hand_written.md"
-    page.write_text("# Notes\n\nSee https://arxiv.org/abs/2307.03172v2\n", encoding="utf-8")
+    page.write_text("---\narxiv: https://arxiv.org/abs/2307.03172v2\n---\n# Notes\n", encoding="utf-8")
 
     assert rw._find_existing_page_by_arxiv(root, "2307.03172") == page
     assert rw._find_existing_page_by_arxiv(root, "2307.0317") is None
@@ -125,3 +125,58 @@ def test_versioned_frontmatter_id_identifies_the_paper(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert rw._find_existing_page_by_arxiv(root, "2307.03172") == page
+
+
+def test_handwritten_citation_never_owns_an_id_or_loses_a_slug(tmp_path):
+    root, page = _wiki_with_one_paper(tmp_path)
+    old = "# Reading notes\nSee https://arxiv.org/abs/2307.03172v2.\narxiv: 2307.03172\n"
+    page.write_text(old, encoding="utf-8")
+    for update in (False, True):
+        other = rw.ingest_paper(str(root), arxiv_id="2307.03172",
+                                prefetched_meta=LOST_IN_THE_MIDDLE, update_on_exist=update)
+        assert other != page
+        assert page.read_text(encoding="utf-8") == old
+    assert len(list((root / "papers").glob("*.md"))) == 2
+
+
+def test_different_id_same_slug_and_matching_update_preserve_notes(tmp_path):
+    root, page = _wiki_with_one_paper(tmp_path)
+    old = page.read_bytes() + b"\nMy own notes\n"
+    page.write_bytes(old)
+    other = dict(LOST_IN_THE_MIDDLE, arxiv_id="2307.03173")
+    new = rw.ingest_paper(str(root), arxiv_id=other["arxiv_id"], prefetched_meta=other,
+                          update_on_exist=True)
+    assert new != page and page.read_bytes() == old
+    refreshed = rw.ingest_paper(str(root), arxiv_id="2307.03172",
+                                prefetched_meta=LOST_IN_THE_MIDDLE, update_on_exist=True)
+    assert refreshed == page
+    assert [p.read_bytes() for p in (root / "history/papers" / page.stem).glob("*.md")] == [old]
+
+
+def test_mismatched_feed_and_prefetch_cannot_overwrite(tmp_path, monkeypatch):
+    import pytest
+    root, page = _wiki_with_one_paper(tmp_path)
+    old = page.read_bytes()
+    monkeypatch.setattr(rw, "_arxiv_api_get", lambda *a, **k:
+                        b'<feed xmlns="http://www.w3.org/2005/Atom"><entry>'
+                        b'<id>https://arxiv.org/abs/2307.03173</id><title>Other</title></entry></feed>')
+    for supplied in (None, ATTENTION):
+        with pytest.raises(RuntimeError, match="match"):
+            rw.ingest_paper(str(root), arxiv_id="2307.03172", prefetched_meta=supplied,
+                            update_on_exist=True)
+        assert page.read_bytes() == old
+
+
+def test_coverage_ignores_body_citations(tmp_path):
+    import json
+    import subprocess
+    root, page = _wiki_with_one_paper(tmp_path)
+    with page.open("a", encoding="utf-8") as out:
+        out.write("\narxiv: 1706.03762\n")
+    refs = tmp_path / "refs.txt"
+    refs.write_text("arxiv:1706.03762\narxiv:2307.03172v2\n")
+    script = Path(rw.__file__).with_name("verify_wiki_coverage.sh")
+    subprocess.run(["bash", str(script), str(root), "--scan", str(refs)], check=True)
+    report = json.loads((root / ".wiki-coverage-report.json").read_text())
+    assert report["ingested_arxiv_ids"] == 1
+    assert report["missing_ids"] == ["1706.03762"]

@@ -81,18 +81,22 @@ trap 'rm -f "$REFERENCED" "$INGESTED" "$MISSING"' EXIT
     | grep -v '^$' \
     | sort -u > "$REFERENCED"
 
-# Collect ingested ids from wiki frontmatter.
-# Use POSIX [[:space:]] (BSD sed on macOS does not understand \s).
+# A body citation does not identify the page. Require a closed header.
 INGESTED=$(mktemp)
-if [[ -d "$WIKI_ROOT/papers" ]]; then
-    grep -hoE 'arxiv:[[:space:]]*"?[^"[:space:]]+' "$WIKI_ROOT/papers"/*.md 2>/dev/null \
-        | sed -E 's/^arxiv:[[:space:]]*"?//; s/"$//; s/v[0-9]+$//' \
-        | grep -v '^null$' \
-        | grep -v '^$' \
-        | sort -u > "$INGESTED"
-else
-    > "$INGESTED"
-fi
+for page in "$WIKI_ROOT"/papers/*.md; do
+    [[ -f "$page" && ! -L "$page" ]] || continue
+    awk '
+        NR == 1 { if ($0 !~ /^---[[:space:]]*$/) exit; next }
+        /^---[[:space:]]*$/ { if (id && id != "null") print id; exit }
+        /^[[:space:]]*arxiv:[[:space:]]*/ {
+            sub(/^[[:space:]]*arxiv:[[:space:]]*/, "")
+            gsub(/["\047[:space:]]/, "")
+            sub(/^(https?:\/\/arxiv\.org\/abs\/|ar[Xx]iv:)/, "")
+            sub(/v[0-9]+$/, "")
+            id = $0
+        }
+    ' "$page"
+done | sort -u > "$INGESTED"
 
 # Missing = referenced but not ingested
 MISSING=$(mktemp)
