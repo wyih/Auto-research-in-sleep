@@ -34,4 +34,4 @@ Before presenting material findings, verify the cited code and relevant upstream
 
 Report findings in order of empirical consequence, then briefly state scope and any material unverified area. If no supported issue is found, say so for the inspected scope. Use existing analysis notes or an audit ledger when the project maintains one; a separate report is optional. Finish once the requested scope and material findings are checked. Apply repairs only when the user's task includes them, and verify the affected results after repair.
 
-Adapted from the empirical checks in Claes Bäckman's [audit-analysis](https://github.com/claesbackman/AI-research-feedback/tree/main/Skills/audit-analysis), using the suite's reviewer-independence contract and evidence-based finding verification.
+Adapted from the empirical checks in Claes Bäckman's [audit-analysis](https://github.com/claesbackman/AI-research-feedback/tree/4c1aef514cf4aa520937131a54830b4af0e403db/Skills/audit-analysis), using the suite's reviewer-independence contract and evidence-based finding verification.

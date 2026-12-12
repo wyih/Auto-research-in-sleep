@@ -31,4 +31,4 @@ Lead with which results changed, which checked results agreed, and what remains 
 
 Use a direct answer or existing analysis notes by default. An offline HTML explanation and comprehension questions are optional when requested or useful for a requested handoff; neither is required to complete the explanation. Finish when the selected change and its decision-relevant consequences are accounted for.
 
-Adapted from the ideas in Claes Bäckman's [explain-diff](https://github.com/claesbackman/AI-research-feedback/tree/main/Skills/explain-diff), with project-native outputs and optional presentation formats.
+Adapted from the ideas in Claes Bäckman's [explain-diff](https://github.com/claesbackman/AI-research-feedback/tree/4c1aef514cf4aa520937131a54830b4af0e403db/Skills/explain-diff), with project-native outputs and optional presentation formats.

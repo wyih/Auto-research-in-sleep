@@ -25,6 +25,10 @@ Choose from the user's request before inventorying project files. Load only the 
 
 An explicit mode name is optional. These modes are available on request or when a concrete verification question requires them; they are not mandatory stages after each run. Explanations and audits do not themselves authorize changes to the analysis. If the user already requested fixes, verify the findings and make those fixes within that scope.
 
+## Replication and round history
+
+For an empirical run, record the question before estimation and append all specifications, failures, data/code versions and output links to the existing log. Follow [replication and number provenance](references/replication.md) for results entering a paper, a replication package, or `replication-check`. In that mode, rerun the supplied workflow in a clean authorized copy, verify expected outputs and compare them with the manuscript. Report the data scope and unresolved discrepancies. Do not revise the original package during the check.
+
 ## Defaults
 
 - Use `r-analysis-bridge` when the project already uses `.R`, `.Rmd`, `.qmd`, `.rds`, tidyverse, `fixest`, or the user asks for R. Prefer R when the project has no existing language.

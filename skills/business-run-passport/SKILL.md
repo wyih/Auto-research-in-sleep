@@ -48,6 +48,8 @@ Use `../shared-references/business-run-passport.md`. Fill only fields supported 
 
 When a final report, manuscript section, audit file, or analysis output is produced, add or refresh the `repro_lock` block. Use hashes for source materials and generated outputs when practical.
 
+For a handoff, compare the last run to the current code, working files and data version. Append confirmed decisions with considered alternatives. Record AI use and how each material output was checked. Reuse the existing analysis and decision logs via links.
+
 ### Step 4: Update Gates
 
 Record gate status:
