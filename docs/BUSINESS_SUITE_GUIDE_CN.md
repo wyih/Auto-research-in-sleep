@@ -42,7 +42,7 @@
 # 1. 克隆仓库并切到本 release
 git clone https://github.com/wyih/Auto-research-in-sleep.git
 cd Auto-research-in-sleep
-git checkout business-research-suite-v0.12.0
+git checkout business-research-suite-v0.13.0
 ```
 
 **Kimi Code 用户:**
@@ -82,7 +82,7 @@ mkdir $HOME\my-thesis
 # Kimi 线:请改用 WSL,在 WSL 终端里跑上面的 bash 命令
 ```
 
-> `--office-author` 只用于 `results-to-docx` 生成 Word 结果包时的署名,填一次即可。
+> `--office-author` 用于 Word 结果包署名。项目首次安装该技能时需要明确填写。之后在同一套安装中增装其他技能，若本机已有有效署名，可以省略。更换作者时明确传入新姓名。
 
 **确认装好了:**
 
@@ -159,6 +159,12 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 ---
 
+### 从分析脚本核对到正文
+
+- **检查复现包**　说「请在干净副本里按说明重跑，逐项核对表、图和正文数字」。提供已授权的数据和入口命令。用模拟数据时，报告只确认流程能否运行。没有产生新文件、只留下表头或沿用了旧结果，都要说明。
+- **核对 Word 正文**　让生成回归表的脚本同时导出 `in_text_numbers.csv`，每行写清数字名称、报告值和来源脚本。然后说「核对正文第 2 段的处理效应与 treated_estimate 是否一致」。同一个数出现在别的列里，不能证明引述正确。详见[数字核对说明](../skills/business-number-audit/references/number-audit-checklist.md)。
+- **记录研究进展**　每轮估计前写下问题，之后记录运行过的全部设定、失败原因、代码和数据版本。输入改变后，受影响的旧结果要重跑才能用于新稿。交接时附上已确认的决策、放弃的方案、AI 用途和核验方式。
+
 ## 5. 数据从哪来(三条路)
 
 1. **公开数据(最简单)**:`business-public-data` 处理 SEC EDGAR/XBRL 和官方宏观序列；支持已配置连接器与官方 API，并记录单位、频率和研究所需的历史版本。Kimi Code 下直接用官方数据源插件——Wind、S&P、SEC EDGAR、Yahoo Finance、国家统计局、FRED/IMF/世界银行、天眼查、国标法规、arXiv/Scholar、新华财经/财新。宏观、公告、标准、文献类需求优先走这里。
@@ -169,7 +175,9 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 ## 6. 写完初稿:预审闭环
 
-初稿完成后,说「帮我预审这篇论文」。两种稿件两种口径:
+初稿完成后，可以直接说「帮我预审这篇论文」。预审会回查主要意见所依据的原文、表格和附录。已回答的问题会撤回或降级，重复意见会合并，暂时缺失的证据会单独说明。
+
+**学生自评**　MPAcc 学生自审或明确请求教学练习时，先用自己的话说清最重要的发现和证据、最没把握的地方，以及和导师或合作者意见不同之处。没有分歧就据实说明。读完反馈后，逐条解释自己采纳、部分采纳或反驳的理由。导师评阅学生论文和期刊预审不要求先答三问。
 
 **学位论文(答辩/送审前):**
 
@@ -200,14 +208,16 @@ bash tools/smart_update_kimi.sh --apply --project ~/my-thesis
 ```bash
 cd Auto-research-in-sleep
 git fetch origin --tags
-git checkout business-research-suite-v0.12.0
+git checkout business-research-suite-v0.13.0
 
 # Codex / Antigravity 线:
-bash tools/install_aris_codex.sh ~/my-thesis --groups business-research --reconcile --office-author "你的名字"
+bash tools/install_aris_codex.sh ~/my-thesis --groups business-research --reconcile --skip-new
 
 # Claude Code 线:
-bash tools/install_aris.sh ~/my-thesis --platform claude --groups business-research --reconcile --office-author "你的名字"
+bash tools/install_aris.sh ~/my-thesis --platform claude --groups business-research --reconcile --skip-new
 ```
+
+升级会沿用已有的有效署名。若旧项目从未安装 Word 导出，或本机的署名配置缺失，请在命令末尾补上 `--office-author "你的名字"`。
 
 项目中的符号链接随仓库版本更新;`--reconcile` 同步新增和移除的 skill。以后升级时把示例标签换成要安装的 Business Research Suite 版本。
 
@@ -233,6 +243,12 @@ bash tools/install_aris.sh ~/my-thesis --platform claude --uninstall
 - **想知道审稿意见可信吗** → 审阅类 skill 默认是同族模型互审,结果诚实标注 `same-family / provisional`;需要跨族复审时,按 `docs/KIMI_ADAPTATION.md` 注册 `mcp-servers/llm-chat`。
 
 ## 近期技能增补
+
+v0.13.0 保留 28 个默认技能。除复现、正文数字核验和预审更新外，还增加了以下用法。
+
+- **作者风格**　说「只用我执笔的部分建立风格档案」或「检查第三节是否符合我的档案」。可以用 `learn` 从修改中提炼一条限定范围的偏好，经你确认后保存。使用 `check` 时只检查，不改档案和原稿。
+- **学术报告**　大纲先核对主张与证据，再按研究设计检查图表、时间窗口和推断。Beamer 定稿会检查缺字和未定义引用。
+- **文献与 Wiki**　修复截短编号误判。正文链接不再触发旧页覆盖。显式更新同一篇论文时，旧内容保存在 Wiki 的 `history/papers/`。有歧义的旧验真结果会在下次使用时重查。
 
 v0.12.0 增加外部论文精读（`paper-study`）。整篇精读还原研究问题、识别和测度，评估证据能支持的结论，并整理可复用的变量、数据与后续研究问题。只问某张表或某个变量时直接回答。只有 DOI 或论文链接时，先获取可验证的全文，再回到原请求。独立精读默认在聊天里交付，全文清单和方法卡按项目需要生成。导师也可以用原有的预审模式评阅学生稿件。
 
