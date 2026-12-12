@@ -62,8 +62,8 @@
     falls back to its non-interactive default (see catalog notes above).
 
 .PARAMETER OfficeAuthor
-    Required whenever the selected skill set contains results-to-docx. The
-    value is stored in the user-local ARIS identity file, never in the project.
+    Required on first install of results-to-docx. Reconcile can reuse a valid
+    user-local ARIS identity. Supplying this option explicitly updates it.
 #>
 
 [CmdletBinding()]
@@ -112,36 +112,80 @@ $AgentManifestName = 'installed-agents.txt'
 $SafeNameRegex = '^[A-Za-z0-9][A-Za-z0-9._-]*$'
 $SupportNames = @('shared-references')
 $CatalogRel = 'tools/skill-groups.tsv'
+$OfficeAuthorSupplied = $PSBoundParameters.ContainsKey('OfficeAuthor')
 $OfficeAuthorFile = $(
     if ($env:ARIS_OFFICE_AUTHOR_FILE) { $env:ARIS_OFFICE_AUTHOR_FILE }
     else { Join-Path $HOME '.aris\office-author' }
 )
 
+function Get-SafeOfficeAuthorFile {
+    $parts = Get-PathSegments $OfficeAuthorFile
+    $path = $parts.Root
+    foreach ($segment in $parts.Segments) {
+        $path = Join-Path $path $segment
+        $item = Get-PathItem $path
+        if ($null -ne $item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Die 'Refusing a link in the -OfficeAuthor file path'
+        }
+    }
+    if ($item.PSIsContainer) { Die 'Unsafe -OfficeAuthor file path' }
+    return $item
+}
+
 function Get-RequiredOfficeAuthor {
-    param([System.Collections.Generic.HashSet[string]]$Selected)
+    param([System.Collections.Generic.HashSet[string]]$Selected, $Manifest, [string]$ManifestPath, $Config)
     if (-not $Selected.Contains('results-to-docx')) { return $null }
 
-    if (@($OfficeAuthor.ToCharArray() | Where-Object { [char]::IsControl($_) }).Count -gt 0) {
+    if (-not $OfficeAuthorSupplied) {
+        $entry = $Manifest.ByName['results-to-docx']
+        if ($entry.Kind -cne 'skill' -or $entry.Name -cne 'results-to-docx' -or
+            $entry.TargetRel -cne "$($Config.TargetRelDisplay)/results-to-docx" -or
+            (Test-LinkItem (Get-PathItem $ManifestPath))) {
+            Die '-OfficeAuthor NAME is required when first installing results-to-docx'
+        }
+    }
+    $file = Get-SafeOfficeAuthorFile
+    $candidate = $OfficeAuthor
+    if (-not $OfficeAuthorSupplied) {
+        try {
+            # One UTF-8 line, optionally terminated with LF or CRLF.
+            if ($null -eq $file -or $file.Length -gt (4 * 200 + 2)) { throw 'Invalid file' }
+            $bytes = [IO.File]::ReadAllBytes($file.FullName)
+            $candidate = [Text.UTF8Encoding]::new($false, $true).GetString($bytes) -replace '\r?\n\z', ''
+        } catch {
+            Die '-OfficeAuthor NAME is required because the local Office author is missing or invalid'
+        }
+    }
+    if ($candidate -match '[\p{Cc}\p{Zl}\p{Zp}]') {
         Die '-OfficeAuthor must not contain control characters'
     }
-    $candidate = $OfficeAuthor.Trim()
+    $candidate = $candidate.Trim()
     if ([string]::IsNullOrWhiteSpace($candidate)) {
         Die '-OfficeAuthor NAME is required when results-to-docx is selected'
     }
     if ($candidate.Length -gt 200) {
         Die '-OfficeAuthor must be 200 characters or fewer'
     }
+    # Only explicit input is returned for writing after the manifest commit.
+    if (-not $OfficeAuthorSupplied) { return $null }
     Write-Host 'Office author: explicitly supplied (value not printed)'
     return $candidate
 }
 
 function Write-OfficeAuthorConfig {
     param([AllowNull()][string]$Author)
-    if ($null -eq $Author) { return }
+    if ([string]::IsNullOrEmpty($Author)) { return }
+    Get-SafeOfficeAuthorFile | Out-Null
     $configDir = Split-Path -Parent $OfficeAuthorFile
     New-Item -ItemType Directory -Force -Path $configDir | Out-Null
-    $tempPath = "$OfficeAuthorFile.tmp.$PID"
-    [System.IO.File]::WriteAllText($tempPath, $Author + [Environment]::NewLine, $Utf8NoBom)
+    $tempPath = Join-Path $configDir ([IO.Path]::GetRandomFileName())
+    $stream = [IO.File]::Open($tempPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+    try {
+        $bytes = $Utf8NoBom.GetBytes($Author + [Environment]::NewLine)
+        $stream.Write($bytes, 0, $bytes.Length)
+    } finally {
+        $stream.Dispose()
+    }
     Move-Item -LiteralPath $tempPath -Destination $OfficeAuthorFile -Force
     Write-Host '  configured user-local Office author'
 }
@@ -1706,7 +1750,7 @@ function Invoke-Main {
     $isFresh = -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)
     $declinedPath = Join-Path $arisDir $config.DeclinedName
     $selection = Build-Selection $catalog $manifest $upstreamSkillNames $declinedPath $isFresh
-    $resolvedOfficeAuthor = Get-RequiredOfficeAuthor $selection.Selected
+    $resolvedOfficeAuthor = Get-RequiredOfficeAuthor $selection.Selected $manifest $manifestPath $config
     $selectedInventory = @($inventory | Where-Object { $_.Kind -eq 'support' -or $selection.Selected.Contains($_.Name) })
     Write-Host ''
     Write-Host "Selection: $($selection.Selected.Count) of $($upstreamSkillNames.Count) upstream skills"

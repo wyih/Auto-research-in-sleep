@@ -34,7 +34,7 @@
 #
 # Options:
 #   --aris-repo PATH       override aris-repo discovery
-#   --office-author NAME   required when results-to-docx is selected
+#   --office-author NAME   required on first install of results-to-docx
 #   --dry-run              show plan, no writes
 #   --quiet                no prompts; abort on any condition that would prompt
 #   --no-doc               skip CLAUDE.md update
@@ -109,7 +109,7 @@ EXCLUDE_TOP_NAMES=("skills-codex" "skills-codex.bak")  # not skills, not symlink
 PROJECT_PATH=""
 ARIS_REPO_OVERRIDE=""
 OFFICE_AUTHOR=""
-OFFICE_AUTHOR_REQUIRED=false
+WRITE_OFFICE_AUTHOR=false
 ACTION="auto"        # auto | reconcile | uninstall
 DRY_RUN=false
 QUIET=false
@@ -227,21 +227,6 @@ abs_path() { ( cd "$1" 2>/dev/null && pwd ) || return 1; }
 
 is_safe_name() { [[ "$1" =~ $SAFE_NAME_REGEX ]]; }
 
-require_office_author_for_selection() {
-    local selected_file="$1"
-    in_file "results-to-docx" "$selected_file" || return 0
-    OFFICE_AUTHOR_REQUIRED=true
-    [[ -n "${OFFICE_AUTHOR//[[:space:]]/}" ]] \
-        || die "--office-author NAME is required when results-to-docx is selected"
-    if LC_ALL=C printf '%s' "$OFFICE_AUTHOR" | grep -q '[[:cntrl:]]'; then
-        die "--office-author must not contain control characters"
-    fi
-    OFFICE_AUTHOR="$(printf '%s' "$OFFICE_AUTHOR" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-    [[ ${#OFFICE_AUTHOR} -le 200 ]] \
-        || die "--office-author must be 200 characters or fewer"
-    log "Office author: explicitly supplied (value not printed)"
-}
-
 # Claude Code runs a same-named personal skill (~/.claude/skills/<name>) instead
 # of the project's .claude/skills/<name>, so such project entries stay unused.
 warn_personal_skill_shadowing() {
@@ -256,18 +241,6 @@ warn_personal_skill_shadowing() {
     warn "  Claude Code runs those personal copies instead of this project's install:"
     warn "  ${shadowed[*]}"
     warn "  Remove or rename the personal copies to use the project-installed versions."
-}
-
-write_office_author_config() {
-    $OFFICE_AUTHOR_REQUIRED || return 0
-    local config_dir tmp
-    config_dir="$(dirname "$OFFICE_AUTHOR_FILE")"
-    mkdir -p "$config_dir"
-    tmp="$OFFICE_AUTHOR_FILE.tmp.$$"
-    (umask 077; printf '%s\n' "$OFFICE_AUTHOR" > "$tmp")
-    chmod 600 "$tmp" 2>/dev/null || true
-    mv -f "$tmp" "$OFFICE_AUTHOR_FILE"
-    log "  ✓ configured user-local Office author"
 }
 
 # Read symlink target without following further (one hop)
@@ -1684,7 +1657,10 @@ fi
 SELECTED_FILE="$(mktemp -t aris-selected.XXXX)"
 DECLINED_CANDIDATES="$(mktemp -t aris-declined.XXXX)"
 build_selection "$UPSTREAM_FILE" "$DECLINED_CANDIDATES" "$SELECTED_FILE"
-require_office_author_for_selection "$SELECTED_FILE"
+if in_file "results-to-docx" "$SELECTED_FILE"; then
+    source "$(dirname "${BASH_SOURCE[0]}")/install_aris_office_author.sh"
+    require_office_author
+fi
 SELECTED_UPSTREAM="$(mktemp -t aris-upstream-sel.XXXX)"
 filter_upstream_by_selection "$UPSTREAM_FILE" "$SELECTED_FILE" "$SELECTED_UPSTREAM"
 N_SELECTED=$(grep -c '^skill|' "$SELECTED_UPSTREAM" || true)
@@ -1765,7 +1741,7 @@ apply_plan "$PLAN_FILE" "$MANIFEST_TMP"
 commit_manifest "$MANIFEST_TMP"
 SKILL_MANIFEST_COMMITTED=true
 finalize_leaf_agent
-write_office_author_config
+if $WRITE_OFFICE_AUTHOR; then write_office_author_config; fi
 
 # #174 Phase 0: ensure project-local .aris/tools symlink (purely additive).
 # Runs after manifest commit so a failure here doesn't roll back skill links.

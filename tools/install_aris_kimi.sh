@@ -59,7 +59,7 @@
 #
 # Options:
 #   --aris-repo PATH                 override repo discovery
-#   --office-author NAME             required when results-to-docx is selected
+#   --office-author NAME             required on first install of results-to-docx
 #   --dry-run                        show plan, no writes
 #   --quiet                          no prompts
 #   --no-doc                         skip AGENTS.md managed block update
@@ -105,7 +105,7 @@ GLOBAL_SKILLS_DIR="$HOME/.kimi-code/skills"
 PROJECT_PATH=""
 ARIS_REPO_OVERRIDE=""
 OFFICE_AUTHOR=""
-OFFICE_AUTHOR_REQUIRED=false
+WRITE_OFFICE_AUTHOR=false
 ACTION="auto"
 DRY_RUN=false
 QUIET=false
@@ -172,32 +172,6 @@ abs_path() { ( cd "$1" 2>/dev/null && pwd ) || return 1; }
 is_safe_name() { [[ "$1" =~ $SAFE_NAME_REGEX ]]; }
 is_symlink() { [[ -L "$1" ]]; }
 
-require_office_author_for_selection() {
-    local selected_file="$1"
-    in_file "results-to-docx" "$selected_file" || return 0
-    OFFICE_AUTHOR_REQUIRED=true
-    [[ -n "${OFFICE_AUTHOR//[[:space:]]/}" ]] \
-        || die "--office-author NAME is required when results-to-docx is selected"
-    if LC_ALL=C printf '%s' "$OFFICE_AUTHOR" | grep -q '[[:cntrl:]]'; then
-        die "--office-author must not contain control characters"
-    fi
-    OFFICE_AUTHOR="$(printf '%s' "$OFFICE_AUTHOR" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-    [[ ${#OFFICE_AUTHOR} -le 200 ]] \
-        || die "--office-author must be 200 characters or fewer"
-    log "Office author: explicitly supplied (value not printed)"
-}
-
-write_office_author_config() {
-    $OFFICE_AUTHOR_REQUIRED || return 0
-    local config_dir tmp
-    config_dir="$(dirname "$OFFICE_AUTHOR_FILE")"
-    mkdir -p "$config_dir"
-    tmp="$OFFICE_AUTHOR_FILE.tmp.$$"
-    (umask 077; printf '%s\n' "$OFFICE_AUTHOR" > "$tmp")
-    chmod 600 "$tmp" 2>/dev/null || true
-    mv -f "$tmp" "$OFFICE_AUTHOR_FILE"
-    log "  ✓ configured user-local Office author"
-}
 name_in_replace_allowlist() {
     local needle="$1"
     local item
@@ -1097,7 +1071,10 @@ fi
 SELECTED_FILE="$(mktemp -t aris-kimi-selected.XXXX)"
 DECLINED_CANDIDATES="$(mktemp -t aris-kimi-declined.XXXX)"
 build_selection "$UPSTREAM_FILE" "$DECLINED_CANDIDATES" "$SELECTED_FILE"
-require_office_author_for_selection "$SELECTED_FILE"
+if in_file "results-to-docx" "$SELECTED_FILE"; then
+    source "$(dirname "${BASH_SOURCE[0]}")/install_aris_office_author.sh"
+    require_office_author
+fi
 SELECTED_UPSTREAM="$(mktemp -t aris-kimi-upstream-sel.XXXX)"
 filter_upstream_by_selection "$UPSTREAM_FILE" "$SELECTED_FILE" "$SELECTED_UPSTREAM"
 N_SELECTED=$(grep -c '^skill|' "$SELECTED_UPSTREAM" || true)
@@ -1138,7 +1115,7 @@ log ""
 log "Applying:"
 apply_plan "$PLAN_FILE"
 commit_manifest "$MANIFEST_TMP"
-write_office_author_config
+if $WRITE_OFFICE_AUTHOR; then write_office_author_config; fi
 
 # #366: persist declined skills + global repo pointer (best-effort, after
 # manifest commit for the same reason as install_aris.sh).

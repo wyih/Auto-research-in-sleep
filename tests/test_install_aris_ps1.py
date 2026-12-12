@@ -200,64 +200,95 @@ def test_install_aris_ps1_codex_business_group_is_selective(tmp_path: Path) -> N
     assert manifest_names == {"alpha"}
 
 
+@pytest.mark.parametrize("platform", ("codex", "claude"))
 def test_install_aris_ps1_requires_and_stores_explicit_office_author(
-    tmp_path: Path,
+    tmp_path: Path, platform: str,
 ) -> None:
     repo = make_minimal_repo(tmp_path)
-    make_skill(
-        repo / "skills" / "skills-codex" / "results-to-docx",
-        "# results docx\n",
-    )
+    source = repo / "skills" / ("skills-codex" if platform == "codex" else "")
+    target = Path(".agents" if platform == "codex" else ".claude") / "skills"
+    make_skill(source / "results-to-docx", "# results docx\n")
     identity_file = tmp_path / "user-config" / "office-author"
     environment = os.environ.copy()
     environment["ARIS_OFFICE_AUTHOR_FILE"] = str(identity_file)
+    environment["ARIS_OFFICE_AUTHOR"] = "Not an installer fallback"
+
+    def install(project: Path, *args: str, check: bool = True):
+        result = run_ps(
+            [
+                str(project), "-Platform", platform, "-ArisRepo", str(repo),
+                "-Quiet", "-NoDoc", *args,
+            ],
+            check=check,
+            env=environment,
+        )
+        output = result.stdout + result.stderr
+        assert "Installer Test Author" not in output and "Replacement" not in output
+        return result
 
     missing_project = tmp_path / "missing-author-project"
     missing_project.mkdir()
-    missing = run_ps(
-        [
-            str(missing_project),
-            "-Platform",
-            "codex",
-            "-ArisRepo",
-            str(repo),
-            "-Skills",
-            "results-to-docx",
-            "-Quiet",
-        ],
-        check=False,
-        env=environment,
-    )
+    missing = install(missing_project, "-Skills", "results-to-docx", check=False)
     assert missing.returncode != 0
     assert "-OfficeAuthor NAME is required" in missing.stderr + missing.stdout
     assert not identity_file.exists()
-    assert not path_item_exists(
-        missing_project / ".agents" / "skills" / "results-to-docx"
-    )
+    assert not path_item_exists(missing_project / target / "results-to-docx")
 
     installed_project = tmp_path / "installed-author-project"
     installed_project.mkdir()
-    applied = run_ps(
-        [
-            str(installed_project),
-            "-Platform",
-            "codex",
-            "-ArisRepo",
-            str(repo),
-            "-Skills",
-            "results-to-docx",
-            "-Quiet",
-            "-OfficeAuthor",
-            "  Installer Test Author  ",
-        ],
-        env=environment,
+    install(
+        installed_project, "-Skills", "results-to-docx",
+        "-OfficeAuthor", "  Installer Test Author  ",
     )
-    assert applied.returncode == 0
-    assert junction_target(
-        installed_project / ".agents" / "skills" / "results-to-docx"
-    ) == repo / "skills" / "skills-codex" / "results-to-docx"
+    assert junction_target(installed_project / target / "results-to-docx") == source / "results-to-docx"
     assert identity_file.read_text(encoding="utf-8") == "Installer Test Author\n"
     assert not (installed_project / ".aris" / "office-author").exists()
+
+    os.utime(identity_file, (1, 1))
+    before = identity_file.stat()
+    original = identity_file.read_bytes()
+    fresh = install(missing_project, "-Skills", "results-to-docx", check=False)
+    assert fresh.returncode != 0 and "-OfficeAuthor NAME is required" in fresh.stderr
+    install(missing_project, "-Skills", "alpha")
+    first_use = install(missing_project, "-Reconcile", "-Skills", "results-to-docx", check=False)
+    assert first_use.returncode != 0 and "-OfficeAuthor NAME is required" in first_use.stderr
+
+    added = install(installed_project, "-Reconcile", "-Skills", "alpha", "-SkipNew")
+    assert "office author" not in added.stdout.lower()
+    assert junction_target(installed_project / target / "alpha") == source / "alpha"
+    install(installed_project)
+    assert identity_file.read_bytes() == original
+    assert identity_file.stat().st_mtime_ns == before.st_mtime_ns
+    assert identity_file.stat().st_ino == before.st_ino
+
+    def refused(*args: str) -> None:
+        result = install(installed_project, "-Reconcile", "-Skills", "beta", *args, check=False)
+        assert result.returncode != 0
+        assert "-OfficeAuthor" in result.stderr + result.stdout
+        assert not (installed_project / target / "beta").exists()
+
+    refused("-OfficeAuthor", "   ")
+    identity_file.unlink()
+    refused()
+    assert not identity_file.exists()
+    for data in (b"", b"  \n", b"A\r\nB", b"A\n\n", b"A\x00B", b"\xff", b"X" * 201):
+        identity_file.write_bytes(data)
+        refused()
+        assert identity_file.read_bytes() == data
+    install(installed_project, "-OfficeAuthor", "Replacement")
+    assert identity_file.read_text(encoding="utf-8") == "Replacement\n"
+
+    if FILE_SYMLINK_SUPPORTED:
+        other = identity_file.rename(tmp_path / "other")
+        identity_file.symlink_to(other)
+        refused()
+        assert identity_file.is_symlink()
+        identity_file.unlink()
+        other.rename(identity_file)
+    moved = identity_file.parent.rename(tmp_path / "other-config")
+    make_junction(identity_file.parent, moved)
+    refused()
+    assert identity_file.read_text(encoding="utf-8") == "Replacement\n"
 
 
 def test_install_aris_ps1_codex_apply_reconcile_and_uninstall(
