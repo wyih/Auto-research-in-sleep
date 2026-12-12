@@ -13,10 +13,12 @@ Infer author presentation, neutral summary, or discussant role from the request.
 
 Use the available presentation/artifact skill for PPTX engineering and rendering when it is installed. For Beamer, retain the existing engine and macros; in Codex, use the native LaTeX editor/compiler for a supported standalone `.tex` document. Use an existing project compiler for a multi-file Beamer project. Verify compilation and rendered layout with available tools.
 
+For Beamer, compile until references settle. Run the [log checker](scripts/check_beamer_log.py) on the final log with `python3 "$TALK_SKILL_DIR/scripts/check_beamer_log.py" deck.log` after [resolving the skill directory](../shared-references/business-helper-resolution.md). Missing characters, undefined references or compilation errors prevent a ready verdict. Inspect the rendered math, legends and slide edges even after a clean log.
+
 ## Build the argument
 
 1. Read the manuscript and key exhibits. Identify the research question, economic contribution, main result, data and design/model objects needed to understand it, and the supported scope of the conclusion.
-2. Select the evidence that carries the argument. Record source page/table/column or output file for each displayed number, sample, definition, and consequential assumption in slide notes or source comments.
+2. Before outlining, classify each main takeaway as supported, descriptive only, conflicted or excluded using the [claim and design checks](references/design-checks.md). Use only the design rows relevant to this paper. Record source page/table/column or output file for each displayed number, sample, definition, and consequential assumption in slide notes or source comments.
 3. Give the answer early once its meaning is intelligible. Introduce the sample, outcome, treatment/exposure, and identification before detailed empirical results; introduce agents, timing, constraints, and assumptions before theoretical propositions.
 4. Read [exhibits and discussion](references/exhibits-and-discussion.md) when reducing paper tables, adapting figures, or preparing a discussant deck. Give each slide one main job and preserve uncertainty, units, and sample context.
    For a requested explorable, interactive, or step-by-step explanation, read [explorable presentations](references/explorable-presentations.md). Use its reveal and evidence rules within the requested format and existing design.
