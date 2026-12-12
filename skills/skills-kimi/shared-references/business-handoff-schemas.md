@@ -193,6 +193,10 @@ Required:
 - `language_to_avoid`
 - `missing_evidence`
 
+## Empirical handoff
+
+Use the existing analysis log and table index. For each round, keep the question, sample, specifications run (including failed ones), data and code versions, evidence and current status. For quoted estimates export `in_text_numbers.csv` with unique `name`, reported `value`, and producing `source` script relative to the project. Link the original full-precision result. See [replication](../data-analysis-bridge/references/replication.md).
+
 ## BUSINESS_NUMBER_AUDIT.md
 
 Required:

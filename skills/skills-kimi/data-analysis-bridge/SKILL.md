@@ -11,6 +11,10 @@ Plan or data context: $ARGUMENTS
 
 Bridge empirical design to executable analysis. Produce reproducible code, logs, and paper-ready tables.
 
+## Replication and round history
+
+For an empirical run, record the question before estimation and append all specifications, failures, data/code versions and output links to the existing log. Follow [replication and number provenance](references/replication.md) for results entering a paper, a replication package, or `replication-check`. In that mode, rerun the supplied workflow in a clean authorized copy, verify expected outputs and compare them with the manuscript. Report the data scope and unresolved discrepancies. Do not revise the original package during the check.
+
 ## Defaults
 
 - Use `r-analysis-bridge` when the project already uses `.R`, `.Rmd`, `.qmd`, `.rds`, tidyverse, `fixest`, or the user asks for R. Prefer R when the project has no existing language.

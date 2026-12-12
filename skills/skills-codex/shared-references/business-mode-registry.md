@@ -21,6 +21,7 @@ Named outputs describe full-stage artifacts. Standalone requests may use existin
 | `public-data` | Need SEC filings/XBRL or official macro series | `business-public-data` | checked extracts and source/definition notes |
 | `text-measures` | Need financial/disclosure text scores and construct validation | `business-text-measures` | score dataset, code, and validation notes |
 | `figures` | Need publication figures from data or saved estimates | `data-analysis-bridge` | reproducible figures and source outputs |
+| `replication-check` | Rerun an existing empirical package in a clean copy | `data-analysis-bridge` | execution evidence and manuscript discrepancies, with data scope |
 | `analysis` | Need R/Stata/Python analysis execution | `data-analysis-bridge` | `RESULTS_SUMMARY.md` |
 | `implement-feature` | Need to build or extend a research utility from a capability request | `research-implement-feature` | runnable tool, acceptance checks, and declared implementation assumptions |
 | `explain-change` | Need to understand a code revision's effects on sample, estimates, and claims | `data-analysis-bridge` (`explain-change`) | evidence-backed before/after explanation |

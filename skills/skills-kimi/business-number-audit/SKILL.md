@@ -17,13 +17,13 @@ For case-study projects this skill narrows to factual-numeric consistency: dates
 
 Read what exists:
 
-1. manuscript files in `paper/`, `.tex`, `.md`, or `.qmd`
+1. manuscript files in `paper/` such as `.tex`, `.md`, `.qmd`, or `.docx`
 2. `analysis/output/RESULTS_SUMMARY.md`
 3. `analysis/output/TABLE_INDEX.md`
 4. `empirical-design/RESEARCH_DESIGN.md`
 5. `empirical-design/TABLE_SHELLS.md`
-6. Stata, R, or Python logs under `logs/` or `analysis/output/logs/`
-7. tables under `tables/` or `analysis/output/tables/`
+6. Stata, R, or Python logs under `logs/`, `analysis/output/logs/`, or `output/logs/`
+7. tables and any `in_text_numbers.csv` under `tables/`, `analysis/output/tables/`, or `output/tables/`
 8. `audit_issue_ledger.md` if present
 9. `SOURCE_CLAIM_AUDIT.md` if source-claim audit already exists
 
@@ -33,16 +33,25 @@ Read `references/number-audit-checklist.md` when the audit is high-stakes or the
 
 ### Step 1: Run Automated Number Extraction
 
-Use the bundled checker when the manuscript is text-like:
+Screen the manuscript for numbers that need review. The checker searches tables, logs and Suite summaries using relative tolerance (default 0.02) and scale conversions. A match is only a candidate.
 
 ```bash
 python3 "$NUMBER_AUDIT_SKILL_DIR/scripts/verify_numbers.py" \
   --project . \
-  --paper paper/main.tex \
-  --output BUSINESS_NUMBER_AUDIT.md
+  --paper paper/main.tex
 ```
 
-The script flags numbers in prose that do not appear in logs or tables within tolerance. Treat flagged numbers as review targets, not automatic errors.
+When the analysis exports `in_text_numbers.csv`, trace important numbers to specific rows by name. For example, if the sample size appears in Word body paragraph 1 and the estimate in paragraph 2, run
+
+```bash
+python3 "$NUMBER_AUDIT_SKILL_DIR/scripts/verify_numbers.py" \
+  --project . --paper paper/main.docx \
+  --claim n_obs=1 --claim treated_estimate=2
+```
+
+`--claim NAME=LINE[:INDEX]` checks only the selected occurrences. Count text lines or Word body paragraphs from 1, including blank ones. If several numbers appear together, use their position, e.g. `--claim treated_estimate=2:3` for the third number in paragraph 2. Check the context after edits.
+
+Both modes validate every discovered `in_text_numbers.csv`. Read [the checklist](references/number-audit-checklist.md) for the `name,value,source` contract, Word coverage and exit codes. Use `--output` for a separate Markdown report. It replaces the destination file. Incorporate findings into `BUSINESS_NUMBER_AUDIT.md` alongside the manual checks.
 
 ### Step 2: Manual Claim Trace
 

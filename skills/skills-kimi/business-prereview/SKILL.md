@@ -1,122 +1,88 @@
 ---
 name: business-prereview
-description: Reviewer-side pre-review for business, accounting, finance, management, and economics manuscripts — master's theses (MPAcc rubric built in) AND journal papers (referee-report mode with target-journal fit). Use when a draft exists and the author needs pre-defense or pre-submission evaluation, dimension scoring, review comments, and a prioritized revision plan routed back to the business research suite skills.
+description: Review a business, accounting, finance, management, or economics draft before defense or submission. Use for master's theses (including MPAcc), student coaching, journal referee reports, prioritized revision plans, or a focused check of revisions.
 ---
 
 # Business Paper Pre-Review (Thesis & Journal)
 
 Manuscript target: $ARGUMENTS
 
-## Purpose
+Review the supplied draft for the author or supervisor. Give evidence and revision advice. Never invent findings, citations, or source locations. Leave manuscript edits to the author or a separate writing request. A pre-review is advisory.
 
-Run a reviewer-side pre-review of a draft using the suite's own verified artifacts, then convert findings into a revision plan routed back to the producing skills. This closes the loop: topic selection → design → data → analysis → writing → pre-review → guided revision → re-review.
+## Scope
 
-Two modes, picked at intake:
+Establish the version, stage, research question, method, audience, materials available, and requested decision. Ask about the program or venue only if it changes the review. For a focused question, answer it directly. For a revision, start with [re-review](#re-review).
 
-- **Thesis mode** — master's theses (committee voice, degree-rubric evaluation, 送审 verdict).
-- **Journal mode** — papers aimed at a journal (referee voice, referee-report structure, target-journal fit and recommendation).
+- **Thesis mode** covers master's theses only. Decline undergraduate thesis review. Apply the program's rules and any supplied committee brief. Use the [MPAcc rubric](references/mpacc_rubric.md) for MPAcc and related accounting theses or the [master's rubric](references/evaluation_framework.md) for other programs.
+- **Journal mode** uses the [journal referee rubric](references/journal_referee_rubric.md) regardless of degree. Use its six contribution questions only when assessing the paper's contribution. Assess target-journal fit only when requested or part of an agreed submission review. Suggest alternative venues only on request.
 
-Never fabricate evidence, citations, or conclusions. Not a substitute for the official degree review or the journal's own peer review.
+Use numerical scores only when requested or required by a supplied form. Identify any default scale or weights. Leave unassessable items unscored. A high total cannot override an unresolved P0.
 
-## Inputs
+### MPAcc and teaching mode
 
-Read available materials or their project equivalents. Mark a missing item `EVIDENCE_GAP` only when its evidence is needed for the requested judgment; missing suite artifact names alone do not lower the paper's assessment:
+Use `teaching` for a student's MPAcc self-review or an explicit coaching request. An MPAcc title alone does not trigger the exercise. Do not require it for faculty or journal reviews.
 
-1. manuscript files under `paper/` or the project's main document
-2. `BUSINESS_RUN_PASSPORT.md` — stage state, gate registry, decision cards
-3. `empirical-design/RESEARCH_DESIGN.md` — including the Phase 0 method route; `empirical-design/CASE_PROTOCOL.md` for case-study work
-4. `CLAIMS_FROM_EVIDENCE.md` — claim levels and ceilings
-5. `BUSINESS_NUMBER_AUDIT.md` and `SOURCE_CLAIM_AUDIT.md`
-6. novelty artifacts (`business-novelty-check` output, literature map) — especially in journal mode
-7. thesis mode: school/program rules (format requirements, pass thresholds), supervisor or committee focus areas when provided
-8. journal mode: target journal name and its aims/recent neighbor papers when provided
+Before giving feedback, ask the student to answer three questions independently, in their own words. Reuse answers already supplied.
 
-## Workflow
+1. What is your most important finding, and where is the evidence for it?
+2. Which part of the paper are you least confident about, and why?
+3. Where, if anywhere, do you disagree with your advisor or a coauthor, and why?
 
-### Step 1: Scope And Intake
+In teaching mode, wait for the student's answers before sharing a diagnosis. Never suggest answers, rewrite them, or grade the student's agreement with the reviewer. Use them to guide follow-up while checking the draft independently.
 
-Establish the review frame:
+**Response to the advisor.** After review, ask the student to respond to each supplied advisor comment in their own words. Keep advisor comments separate from review suggestions. The student explains what they accept, partly accept, or contest and why, cites evidence, and identifies the revised passage or explains why it should stand. Ask for the same independent judgment on substantive review suggestions, including an explanation of any rejected suggestion. Flag unanswered points. Never invent advisor comments or write the student's response.
 
-- **mode**: degree thesis or journal manuscript; if unclear from the materials, ask one question (degree or journal? which program / which target journal?)
-- paper form: quantitative empirical / case or qualitative / interdisciplinary applied
-- research area: accounting, auditing, corporate finance, governance, capital markets, or adjacent
-- candidate stage: draft / pre-submission / revised resubmission
-- material completeness: full text, abstract, references, key tables, appendix
-- the suite state: unresolved audit blockers and pending decision cards from the passport stay visible in the review
+## Evidence and evaluation
 
-### Step 2: Evidence-Based Evaluation
+Read the manuscript, exhibits, notes, appendices, and relevant sources. Use project equivalents where available.
 
-Use numerical scores only when the user requests them or a supplied review form requires them. Otherwise use the rubric's substantive criteria for written judgments.
+- Carry forward open audit issues and decision cards in `BUSINESS_RUN_PASSPORT.md`.
+- Check the method against `empirical-design/RESEARCH_DESIGN.md` (Phase 0) or `empirical-design/CASE_PROTOCOL.md`. For quantitative work, examine identification, variable construction, inference, and robustness. For cases, check triangulation, replication logic where relevant, and the chain from source to within-case explanation. Do not demand statistical representativeness.
+- Compare the claims with `CLAIMS_FROM_EVIDENCE.md`, `BUSINESS_NUMBER_AUDIT.md`, and `SOURCE_CLAIM_AUDIT.md`. Flag claims above their evidence ceiling.
+- Use [field referee checks](references/field-referee-checks.md) for journal reviews and relevant accounting or finance issues in theses. When assessing novelty, compare the draft with the actual nearest literature. Verify relevant studies from the literature map, a novelty check, or the sources themselves.
 
-**Thesis mode**: evaluate with `references/mpacc_rubric.md` for MPAcc and accounting-adjacent theses; otherwise use the generic master's rubric in `references/evaluation_framework.md`.
+Mark a material uncertainty `EVIDENCE_GAP` beside the affected judgment. State what is missing and what would settle it. A missing suite file alone carries no penalty. Distinguish a required disclosure demonstrably absent from the draft from an appendix the reviewer could not inspect.
 
-**Journal mode**: evaluate with `references/journal_referee_rubric.md` — contribution and incremental novelty checked against the actual nearest literature, theory and hypothesis development, research design and identification, execution and robustness, exposition and structure, and journal fit when requested or part of an agreed submission review.
+## Verify major findings before reporting
 
-Read [field referee checks](references/field-referee-checks.md) for journal review or a concrete accounting/finance issue in a thesis. Compare the contribution the author claims with what the design, exhibits, and closest studies establish. Use the relevant accounting, corporate-finance, asset-pricing, banking, or text-measure checks; recommend additional analysis only when it resolves a substantive issue.
+P0 blocks submission. P1 calls for a substantive improvement. P2 covers polish. Apply these priorities by consequence, without quotas for comments, strengths, or agents.
 
-Report the strengths and problems supported by the manuscript, with evidence locations. Do not require a fixed count for each dimension; distinguish an absent problem from insufficient evidence to assess it.
+For every proposed P0 or P1 in either mode, run an independent verification pass before assigning final priority. When a fresh reviewer is available, give them the question and source locations without the proposed verdict. If working alone, repeat the check from the sources and label it a self-check. Never claim an independent reviewer participated unless one did.
 
-Method-aware evaluation (both modes):
+Reopen the passage, relevant tables or figures and their notes, appendices, and cited evidence in the same version. Look for an explanation elsewhere, test the strongest counterexample to the criticism, and establish which conclusion would change. For numerical discrepancies, match samples, units, periods, and specifications first.
 
-- archival/quantitative papers: identification strategy, variable construction, robustness coverage, and number-audit consistency
-- case-study papers: judge against the case claim ceilings — within-case explanatory inference only, triangulation per claim, predeclared replication logic, evidence chain from conclusions to case material; do not demand statistical representativeness
-- a claim exceeding its evidence ceiling is a substantive issue; use `CLAIMS_FROM_EVIDENCE.md` when available
+For each candidate, note the decision and the evidence behind it.
 
-### Step 3: Review Comments
+- `keep` a finding supported at the proposed severity.
+- `downgrade` when a narrower problem remains, such as an explanation buried in a table note.
+- `drop` a false alarm or a point already resolved in the draft.
+- `merge` duplicates that share a cause and correction. Retain all affected locations and count the issue once.
 
-**Thesis mode**: draft committee-style comments using `references/comment_patterns.md`: evidence → judgment → revision action → expected improvement. Cover overall evaluation, strengths, weaknesses, revision requests, and a submission recommendation (可送审 / 大修后送审 / 暂不建议送审). Chinese comments by default for Chinese programs; keep the tone strict but non-emotional.
+Preserve unresolved `EVIDENCE_GAP` items even when dropping or merging a criticism. State what is still unknown and how to check it. Only supported findings enter the revision plan.
 
-**Journal mode**: for a full referee report, give a short summary of the question, claimed contribution, and supported finding, then major comments and minor comments. Each substantive comment names the location, observed issue, supporting evidence, effect on the conclusion or contribution, and what correction or verification would resolve it. Distinguish verified failures from questions requiring verification. Keep substantive and editorial comments separate within the requested report; a separate editing file is optional. Match the working language of the manuscript.
+## Comments and revision plan
 
-When submission readiness is requested, state a supported recommendation: ready to submit / minor revision before submission / major revision before submission / not ready for this journal. Assess journal fit when requested or part of the agreed submission review; suggest alternative venues only when asked.
+Locate each strength or criticism in the draft. Explain the evidence, its consequence, and the smallest correction or check that would resolve the issue. Recommend additional analysis only when it answers a substantive question.
 
-### Step 4: Routed Revision Plan
+- **Thesis** — Use [committee comment patterns](references/comment_patterns.md) for the overall assessment, strengths, weaknesses, revision requests, and conditional recommendation (可送审 / 大修后送审 / 暂不建议送审). Use Chinese by default for Chinese programs.
+- **Journal** — In the manuscript's language, briefly distinguish the question, claimed contribution, and supported result. Separate major comments from minor editorial notes. Give a readiness recommendation when requested, using the journal rubric.
 
-For a full review or requested revision plan, convert findings into a P0/P1/P2 plan. Every item names its target location, what to change, why it matters, how to verify completion, and the owning suite skill. Record dependencies when one correction changes another: verify the information date before rebuilding a variable, rerun the affected model, then revise its interpretation.
+For a full review or requested plan, give each item a priority, location, action, reason, completion check, and owning skill. Note dependencies, such as verifying the information date before rebuilding a variable, rerunning a model, and revising its interpretation.
 
-Route actual findings:
+| Issue | Route |
+|---|---|
+| Numbers or specifications | `business-number-audit` |
+| Claim strength | `evidence-to-claim` |
+| Citations, institutional facts, or case evidence | `business-claim-source-audit` |
+| Contribution or novelty | `business-novelty-check` and `business-lit-review` |
+| Identification, design, or case evidence chain | `empirical-design-plan` and the source audit where needed |
+| Paper architecture | `business-paper-plan` |
+| Prose or style | `business-paper-writing` |
 
-- wrong or inconsistent numbers, specification mismatches → `business-number-audit` fix path
-- claims above the evidence ceiling, hedged or overclaimed language → `evidence-to-claim`
-- unsupported citations, institutional or case-fact claims → `business-claim-source-audit`
-- contribution/novelty positioning weaknesses (journal mode) → `business-novelty-check` and `business-lit-review`
-- design or identification weaknesses → `empirical-design-plan`
-- paper architecture problems → `business-paper-plan`
-- prose, structure, or style issues → `business-paper-writing`
-- case evidence-chain gaps → `empirical-design-plan` case branch and `business-claim-source-audit`
+Identify any external input needed. A full report may use `THESIS_PREREVIEW.md` or `JOURNAL_PREREVIEW.md`. Include scope, material gaps, verdict and conditions, comments, and the routed plan in the same report. For requested scores, give evidence and uncertainty by dimension.
 
-P0 = must fix before submission; P1 = strong quality improvements; P2 = polish and formatting.
+## Re-review
 
-### Step 5: Verdict And Re-Review Loop
+Compare the revised passages and exhibits with the prior findings and completion checks. Recheck only the requested issues and affected claims, including downstream numbers and citations. Run separate number or source audits where needed or required by the project. Apply the same verification standard to new or disputed P0/P1 findings. Mark each reviewed issue resolved, partly resolved, or open with a location and reason. Carry forward outstanding blockers outside the requested scope.
 
-State the recommendation with its conditions. When re-review is requested, check the revised issues and affected claims; run separate number or source audits when needed to resolve those issues or required by the project's workflow. Update the passport's Audit Status and Decision Cards when the project already maintains them. Unresolved P0 issues prevent a submission-ready verdict.
-
-## Output
-
-Match the requested deliverable. A full thesis review may use `THESIS_PREREVIEW.md`; a full journal review may use `JOURNAL_PREREVIEW.md`. Omit score sections unless scoring was requested or required by the supplied form:
-
-```markdown
-# Thesis / Journal Pre-Review
-
-## Review Scope And Evidence Gaps
-(mode, venue or program, materials read, EVIDENCE_GAP list)
-## Verdict
-总分 / 等级 / 送审建议(附条件) — thesis mode
-recommendation + journal-fit note — journal mode
-## Dimension Scores
-| Dimension | Score | Evidence | Confidence | Key Risk |
-## Review Comments
-thesis mode: Overall / Strengths / Weaknesses / Revision Requests
-journal mode: Summary / Major Comments / Minor Comments
-## Routed Revision Plan
-| Priority | Location | Action | Verify By | Owning Skill |
-## Re-Review Conditions
-```
-
-## Rules
-
-- Degree-thesis review is master's level only; decline undergraduate review and say so. Journal mode has no degree restriction.
-- Evidence before judgment: every criticism carries a location pointer; label missing material `EVIDENCE_GAP`.
-- Every revision item routes to an owning suite skill; a comment that cannot be acted on inside the suite must say what external input it needs.
-- Do not raise a claim above its recorded evidence ceiling, and do not let politeness flatten real deductions.
-- Keep the verdict conditional on the provided materials and stated program rules or target journal.
+Update Audit Status and Decision Cards if the project maintains a passport. An unresolved P0 blocks a submission-ready verdict. If a decisive fact remains unavailable, keep the recommendation conditional and identify the evidence needed.

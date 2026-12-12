@@ -26,6 +26,7 @@ Identify the user's material state and requested outcome, then load the focused 
 - Build or extend a research utility: `research-implement-feature` in the optional `implement-feature` branch
 - Explain how an analysis change affects samples and results: `data-analysis-bridge` in `explain-change` mode
 - Independently audit empirical code for correctness: `data-analysis-bridge` in `audit-code` mode
+- Reproduce an empirical paper from its supplied code and compare outputs to the manuscript: `data-analysis-bridge` in `replication-check`
 - Independently reimplement a key analysis from its specification: `data-analysis-bridge` in `independent-check` mode
 - Standalone results Word document: `results-to-docx`
 - Interpretation: `evidence-to-claim`

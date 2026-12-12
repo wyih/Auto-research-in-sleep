@@ -83,8 +83,16 @@ Lifecycle: `pending` while only the AI working branch exists → `confirmed` whe
 |---|---|---|---|---|
 
 ## Decision Log
-| Date | Decision | Evidence | Owner |
-|---|---|---|---|
+| Date | Confirmed decision | Alternatives considered | Reason and evidence | Owner | Supersedes |
+|---|---|---|---|---|---|
+
+## AI Use and Verification
+| Date | Tool and task | Material scope | Human or independent verification | Remaining limitation |
+|---|---|---|---|---|
+
+## Reproduction and Handoff
+| Workspace and revision | Data version | Last verified run and outputs | Changes awaiting rerun | Failed routes and next check |
+|---|---|---|---|---|
 
 ## Feasibility And Gate Calibration
 | Field | Value |
@@ -140,6 +148,9 @@ repro_lock:
 - Create the passport at project intake when none exists.
 - Update `Artifact Index` after each skill writes a deliverable.
 - Maintain `Decision Cards`: agent proposals enter as working branches with status `pending`; only an explicit author decision moves a card to `confirmed` (and into the Decision Log); never record an unconfirmed branch as decided.
+- Append decisions only after confirmation. Keep the original rationale when superseding a decision. Link to the actual source and state when no alternative was considered.
+- For AI-assisted work record actual use, verification and material scope. Draft disclosures from that history under the target journal’s policy. Exclude private material and raw prompts.
+- Before handoff, verify the actual workspace, current revision and unsaved or uncommitted inputs. Link the analysis log and last verified output. Mark checks from another branch or data version as historical. Preserve failed routes, causes, open work and who takes it next.
 - Update `Acquisition Status` from actual fulltext/data manifests and redacted browser receipts; never from portal reachability alone.
 - Update `Audit Status` only from actual audit artifacts.
 - Keep unresolved issues visible until they are resolved, reframed, or dropped by the user.

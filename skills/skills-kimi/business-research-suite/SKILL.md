@@ -44,6 +44,7 @@ Use the most specific mode:
 - CSMAR or CNRDS variable resolution and minimal portal export: `cn-data-bridge`
 - public SEC filings/XBRL or official macro series: `business-public-data`
 - financial/disclosure text measure construction and validation: `business-text-measures`
+- independent rerun of an existing paper package and comparison to its manuscript: `data-analysis-bridge` in `replication-check` mode
 - backend-neutral analysis coordination or empirical figures: `data-analysis-bridge`
 - build or extend a research utility: `research-implement-feature` in the optional `implement-feature` branch
 - R analysis: `r-analysis-bridge`

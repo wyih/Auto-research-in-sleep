@@ -184,7 +184,8 @@ Run `data-analysis-bridge` when data or a working dataset exists. If the design 
 Output:
 
 - analysis scripts
-- regression tables
+- regression tables, linked exhibits and machine-generated `in_text_numbers.csv` for quoted results
+- analysis log with the prior question, versions, all specifications and rerun status
 - `analysis/output/RESULTS_SUMMARY.md`
 
 When the project uses R, `.R`, `.Rmd`, `.qmd`, `.rds`, tidyverse, or `fixest`, route execution through `r-analysis-bridge`. When the project uses Stata, `.dta` files, or `.do` files, route execution through `stata-analysis-bridge`.
@@ -215,12 +216,11 @@ Output:
 
 ### Stage 9.5: Pre-Review (Thesis & Journal)
 
-When a full or near-full draft exists, run `business-prereview` before defense (thesis mode) or journal submission (journal mode). Thesis mode scores the draft against the MPAcc or generic master's rubric and writes committee-style comments; journal mode writes a referee report with a target-journal fit note. Both produce a P0/P1/P2 revision plan routed back to the owning stage skills. After revisions, rerun Stage 8 audits and then the pre-review; the loop stays open while any P0 item is unresolved.
+For a near-final thesis or journal paper, use `business-prereview` in the corresponding mode. Score only when requested or required by the supplied evaluation form. Offer the student reflection workflow for teaching, keeping a supervisor's independent review separate. Verify major findings against the paper and its appendices before issuing the revision plan. Preserve missing evidence as an open question. Unresolved P0 findings block a submission-ready verdict.
 
-Output:
+After corrections, recheck the changed issues and downstream claims. Reopen the affected Stage 8 checks when evidence, numbers or sources change. Retain the full submission checks required by the project. For a full empirical submission package, use [replication-check](../data-analysis-bridge/references/replication.md) in a fresh authorized copy, report what was actually reproduced, and distinguish synthetic checks from study-data results.
 
-- `THESIS_PREREVIEW.md`
-- passport Audit Status and Decision Cards updated with the verdict and revision routing
+Return the requested report (`THESIS_PREREVIEW.md` or `JOURNAL_PREREVIEW.md` for a full file-based review) and update existing passport decisions and audit status.
 
 ## Checkpoints
 

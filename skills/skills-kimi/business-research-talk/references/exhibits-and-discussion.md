@@ -21,3 +21,5 @@ Summarize the authors' question, design/model, finding, and contribution fairly,
 For each comment, show the paper's actual evidence location, the issue, its implication for the conclusion, and a concrete analysis or reframing that would resolve it. Distinguish the authors' estimates from the discussant's own calculations. Keep minor editorial notes separate from the substantive discussion. Use related literature only after verifying the cited paper and the relevant claim.
 
 A discussant deck is complete when its consequential comments are supported and actionable within the allotted time. Sharing it or emailing the authors requires the user's authorization.
+
+Use the chair's speaking allocation after Q&A. For a ten-minute discussion, an initial budget of two minutes for the question and contribution, six for evidence and remedies, and two for synthesis and transitions is workable. Rehearse to the actual slot and shorten the summary first. Move lower-priority details to backup slides. Keep the main recommendation audible even when the chair cuts time.

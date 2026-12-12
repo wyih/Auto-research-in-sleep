@@ -1,83 +1,36 @@
 ---
 name: business-author-style-profile
-description: Use when the user provides prior writing samples, target journal articles, advisor examples, or house-style guidance and wants business, accounting, finance, management, or economics manuscript drafting to follow a calibrated author or journal style.
+description: Build a business research writing profile from author samples and journal norms, learn a narrow preference from an approved correction, or check a draft against an existing profile. Use for accounting, finance, management, economics, and related manuscripts.
 ---
 
 # Business Author Style Profile
 
 Style target: $ARGUMENTS
 
-## Purpose
+Use [style calibration](../shared-references/business-style-calibration.md) for sample provenance, evidence scope, quote checks, and the profile template. Write to `AUTHOR_STYLE_PROFILE.md` only when building a profile or saving an approved correction.
 
-Create `AUTHOR_STYLE_PROFILE.md` from author samples and target journal norms, then apply it during `business-paper-writing`.
+## Build a profile (`build`)
 
-## Inputs
+Use this by default when the user asks for calibration from writing samples, journal exemplars, or a house style.
 
-Use available materials:
+1. Identify who wrote each passage and which version you read. Exclude coauthor prose, AI drafts or rewrites, and uncertain passages from evidence of the author's voice. Keep advisor, journal, and field conventions separate.
+2. Compare eligible passages across independent works and genres. Distinguish stable habits, context-specific choices, and isolated examples. Verify every quotation against its source. If no attributable prose remains, report only the supplied preferences and supported conventions.
+3. Turn supported patterns into instructions for `business-paper-writing`. Show when each applies, its basis, and any exceptions. Create or refresh the profile using the shared template. Preserve approved preferences and flag conflicts.
 
-- prior papers, dissertation chapters, working papers, or class notes by the author
-- target journal exemplars
-- advisor or coauthor examples
-- explicit style preferences from the user
-- `BUSINESS_PAPER_PLAN.md` and `CLAIMS_FROM_EVIDENCE.md` when drafting is next
+## Learn from a correction (`learn`)
 
-Read `../shared-references/business-style-calibration.md` for dimensions and template.
+Compare the original passage with the user's correction and reason. Skip one-off edits and changes needed for accuracy. Replacing “proves” with “is consistent with” in an observational study may simply repair an overclaim.
 
-## Workflow
+Propose the smallest reusable preference, such as “In English results sections, state the estimate before the table reference unless comparing panels.” Cite the correction. Save a preference only with explicit user approval of the rule and scope. A request to fix a sentence alone does not grant approval. If the user already specified what to remember and where, use that instruction.
 
-### Step 1: Separate Norms
+Update only the affected rule in the profile and identify it as a user preference. Append the date, correction reference, scope and superseded rule to the profile’s change history. Resolve conflicts with earlier preferences before replacing them. Leave unrelated rules and the manuscript unchanged. Without approval, return the proposal in the conversation.
 
-Identify:
+## Check a draft (`check`)
 
-- author habits
-- target journal conventions
-- field conventions
-- unsuitable quirks to avoid
+This is a read-only comparison. Match the requested text to rules for its language, genre, and section. For each material deviation, give the draft location, applicable rule and evidence, effect on the reader, and a minimal suggested change. Verify quotations from the draft too. Explain justified exceptions and say when no supported deviations remain.
 
-Journal and discipline norms override personal style.
+If the profile is missing, limit the check to explicit preferences or supplied norms and state what cannot be evaluated. Do not edit the draft, create or update a profile, or learn from the text being checked.
 
-### Step 2: Profile Style Dimensions
-
-Capture:
-
-- sentence and paragraph length
-- hedging level
-- citation integration
-- theory and mechanism phrasing
-- table-result narration
-- economic magnitude language
-- preferred transitions
-- use of manufactured contrast or false dichotomy
-- repeated paragraph scaffolds, contribution formulas, and enumerated rhetorical moves
-
-### Step 3: Convert To Drafting Rules
-
-Write rules that `business-paper-writing` can apply without imitating errors or overstating evidence. Do not convert frequent manufactured contrasts or repeated rhetorical scaffolds in a sample into habits to reproduce. Preserve a contrast only when both sides are substantively necessary.
-
-### Step 4: Apply With Claim Discipline
-
-When drafting, keep `CLAIMS_FROM_EVIDENCE.md`, `BUSINESS_NUMBER_AUDIT.md`, and `SOURCE_CLAIM_AUDIT.md` above style preferences.
-
-## Output
-
-Create or update `AUTHOR_STYLE_PROFILE.md`:
-
-```markdown
-# Author Style Profile
-
-## Source Samples
-## Discipline Baseline
-## Style Dimensions
-## Reusable Sentence Moves
-## Result-Narration Preferences
-## Citation Style Preferences
 ## Guardrails
-```
 
-## Rules
-
-- For local tasks, complete only the requested stage and mark downstream gaps as next-stage inputs.
-- Do not mimic unclear, inflated, or reviewer-hostile habits.
-- Do not mimic unsupported manufactured contrasts or formulaic paragraph scaffolds merely because they recur in a source sample.
-- Do not change evidence strength to match style.
-- Preserve concise business-journal prose.
+Journal and discipline norms override personal style. Preserve clarity and the evidence limits in `CLAIMS_FROM_EVIDENCE.md`, `BUSINESS_NUMBER_AUDIT.md`, and `SOURCE_CLAIM_AUDIT.md`. Reject manufactured contrasts and formulaic paragraph scaffolds even when frequent. Keep genuine distinctions needed to interpret the evidence.

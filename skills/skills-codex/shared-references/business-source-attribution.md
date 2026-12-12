@@ -1,5 +1,14 @@
 # Source attribution for business research adaptations
 
+## Business Research Suite v0.13.0
+
+Checked 2026-12-12. The [source review](https://github.com/wyih/Auto-research-in-sleep/blob/business-research-suite-v0.13.0/docs/BUSINESS_SUITE_UPSTREAM_REVIEW.md) separates adopted revisions from sources monitored for reference. The entries below update the historical records that follow.
+
+- [ARIS at ae2e4ae](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/tree/ae2e4ae49d12ed8cce01f4927c43c7ade97271df) supplied specific fixes to the literature helpers and two installers. Suite adds checks for earlier cached IDs, handwritten notes, filename collisions, and recovery of a previous page.
+- [Claes Bäckman, AI-research-feedback at 429e9f2](https://github.com/claesbackman/AI-research-feedback/tree/429e9f20db71f01336b1b57f9a03bc0e1f23ba33) informed the author profile, pre-review verification, contribution questions and maintenance checks. The earlier source for the retired audit and PowerPoint entries remains pinned below.
+- [Lu Han, econ-slides-skill at 82bc4bb](https://github.com/hanlulong/econ-slides-skill/tree/82bc4bb81e729076e9ed71c406c0a3712a59c6b0) informed slide evidence, design checks, discussion timing and log checks. [HERO at f15d9e0](https://github.com/wanshuiyin/HERO-Anti-OverDefense/tree/f15d9e074e59fe764fec6489c9aa1d6574831a75) informed the handoff fields.
+- Chuck Eesley (2026), [Research Group Kit at af987e8](https://github.com/eesleyc/research-group-kit/tree/af987e843d7fabf8b3ba08deabb2677d3cc775a9), [source notice](https://github.com/eesleyc/research-group-kit/blob/af987e843d7fabf8b3ba08deabb2677d3cc775a9/LICENSE.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We adapted its practices for analysis logs, named manuscript values, replication, decision history, AI disclosures and student responses to the Suite's existing skills. We wrote new instructions, scripts and tests. No upstream project template, sample dataset or handbook is distributed here.
+
 ## Barrios skills
 
 Reviewed source: [Barrios88/barrios-skills](https://github.com/Barrios88/barrios-skills/tree/d50afc62f4c67535a1949d029dfa0462feb906fd), commit `d50afc62f4c67535a1949d029dfa0462feb906fd`, reviewed 2026-09-30 and rechecked 2026-10-02.
