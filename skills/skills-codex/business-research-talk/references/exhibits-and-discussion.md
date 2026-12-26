@@ -16,9 +16,9 @@ Use column labels that explain what changes across specifications. Highlight the
 
 ## Discussant role
 
-Summarize the authors' question, design/model, finding, and contribution fairly, at the depth the audience needs. Spend most of the speaking allocation on a small number of consequential comments.
+If the paper is marked confidential, confirm permission before proceeding. Summarize the authors' question, design/model, finding, and contribution fairly, at the depth the audience needs, placing specific praise beside the exact element it refers to. Spend most of the speaking allocation on **at most three consequential comments**, ordered by impact on the main conclusion; optionally include one short **Setup** slide before Comment 1 when the room needs an identity, timeline, or competing-explanation frame that the talk assumed.
 
-For each comment, show the paper's actual evidence location, the issue, its implication for the conclusion, and a concrete analysis or reframing that would resolve it. Distinguish the authors' estimates from the discussant's own calculations. Keep minor editorial notes separate from the substantive discussion. Use related literature only after verifying the cited paper and the relevant claim.
+Search the entire paper — including the appendix/Internet Appendix — before suggesting a test; if the authors already ran it, credit them and specify what remains open. Each comment should explain why the audience's takeaway would change if the concern holds, cite the paper's actual evidence location, and end on the same slide with a concrete **Suggestion** (actionable analysis or reframing). Verify units (levels vs. growth rates, percent vs. percentage points) before building on paper numbers, and label discussant calculations explicitly on the slide so they are never confused with the authors' estimates. Keep minor editorial notes, typos, and secondary citations on a separate page for the authors. Use related literature only after verifying the cited paper and the relevant claim.
 
 A discussant deck is complete when its consequential comments are supported and actionable within the allotted time. Sharing it or emailing the authors requires the user's authorization.
 

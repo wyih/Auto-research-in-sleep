@@ -1,5 +1,26 @@
 # Source attribution for business research adaptations
 
+## Business Research Suite v0.14.0
+
+The [source review](https://github.com/wyih/Auto-research-in-sleep/blob/business-research-suite-v0.14.0/docs/BUSINESS_SUITE_UPSTREAM_REVIEW.md) covers both December updates. The revisions below identify the material adapted for this release.
+
+### Sources checked on 2026-12-26
+
+- [Antonio Mele, `panel-balance`, dc58c6e](https://github.com/meleantonio/panel-balance/tree/dc58c6e) · [MIT](https://github.com/meleantonio/panel-balance/blob/dc58c6e/LICENSE), © 2026 Antonio Mele. We adapted its stdlib panel-check concept into `skills/data-analysis-bridge/scripts/check_panel_structure.py` for business-research panels: single-pass streaming CSV/TSV/gzip inspection without materializing full rows or Cartesian products, unbalanced-first defaults with opt-in `--require-balanced`, singleton unit/observation shares, internal observed-period gap detection, optional `--skip-after-header` for vendor description rows, and optional integer `--time-step` calendar continuity. The MIT notice appears below.
+- [Antonio Mele and Awesome Econ AI Community, `awesome-econ-ai-stuff`, dd890d5](https://github.com/meleantonio/awesome-econ-ai-stuff/tree/dd890d5) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). `EXPERTISE_PATH_PLAN.md` informed the three-path onboarding summary in `docs/BUSINESS_SUITE_GUIDE_CN.md`; `latex-econ-model` and `latex-tables` informed concise LaTeX math-notation and table-fragment checks in `skills/business-paper-writing/references/economics-writing-craft.md`. No upstream starter skill, engineering workflow, or Julia general-equilibrium template is distributed here.
+- [John Barrios, `barrios-skills`, a4ac009](https://github.com/Barrios88/barrios-skills/tree/a4ac009a7140cbb77028948594b18d28d4bb23e3) · [MIT](https://github.com/Barrios88/barrios-skills/blob/a4ac009a7140cbb77028948594b18d28d4bb23e3/LICENSE), © 2026 John Barrios. We adapted the `new-setting` workflow into `skills/empirical-design-plan/references/new-setting-audit.md` (five setting areas, separated claim status/provenance/data-check fields, cross-jurisdiction and translation hygiene, purposeful learning-sample tracing, benchmark reconciliation, and descriptive-vs-causal blocker separation) and incorporated `course-tutor`'s read-only restricted-data boundary into `overrides/codex-business/data-analysis-bridge/references/audit-code.md`. The course-specific tutoring workflow is not bundled.
+- [Lu Han, `econ-slides-skill`, 57fc251](https://github.com/hanlulong/econ-slides-skill/tree/57fc2518b303390595f8e0396bf3ad0b40968144) (v0.4.1) · [MIT](https://github.com/hanlulong/econ-slides-skill/blob/57fc2518b303390595f8e0396bf3ad0b40968144/LICENSE), © 2026 Lu Han. We adapted existing-deck starting defaults, targeted-edit and approved-slide protections, audience-visible fault gating, slide/script number reconciliation, confidentiality checks, and focused discussant slide rules (at most three comments, appendix search, optional setup slide, labeled discussant arithmetic) into `skills/business-research-talk/`. No upstream Beamer `.sty` theme or separate checker suite is bundled.
+
+### Sources checked on 2026-12-19
+
+[Zhuang Liu](https://liuzhuang13.github.io/) of Zhuang Liu Lab at Princeton University authored the three resources below. We rewrote selected practices for business research. The Suite does not distribute the original guides, prompts, examples or paper lists. The adaptations are ours and imply no endorsement.
+
+- [Writing Guide, 95d019a](https://github.com/zlab-princeton-internal/writing-guide/tree/95d019a57a179863b2d7b37c40f70fb9106a6196) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We adapted guidance on documenting consensus, reconciling appendices, reviewing captions and citations, preparing submission copies, choosing introductory detail and offering minimal edits. Journal requirements and the requested editing scope govern.
+- [Figure & Table Guide, 012037c](https://github.com/zlab-princeton-internal/figure-guide/tree/012037c4b6a6b994c1cdc8f5ee37774b8b76a2c7) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We adapted final-size readability, tick spacing and visual clarity checks for empirical exhibits, preserving meaningful precision, intervals and journal table conventions.
+- [AI Paper Checking, df002c9](https://github.com/zlab-princeton-internal/ai-paper-checking/tree/df002c96aae0060fd5bcb0fdebb8c1e746394270) · [MIT](https://github.com/zlab-princeton-internal/ai-paper-checking/blob/df002c96aae0060fd5bcb0fdebb8c1e746394270/LICENSE), © 2025 Zhuang Liu. We adapted searchable locations for review comments and inspection of original figures, adding alternatives for scans and unavailable files. The MIT notice appears below.
+
+[ARIS, cc50a8d](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/tree/cc50a8d9471dc39dbda1c6487ffcb65deeda3e96) · [MIT](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/cc50a8d9471dc39dbda1c6487ffcb65deeda3e96/LICENSE), © 2026 wanshuiyin. The Suite incorporates selected code, tests and instructions for TeX prose extraction (`b25f193`), flat installation links (`7f14266`) and optional offline citation identity checks (`e859774`, `b51702c`, `887cfeb`). Local changes cover old TeX profiles, nested reference paths, additional heading formats, ambiguous identifiers and the scope of evidence sharing.
+
 ## Business Research Suite v0.13.0
 
 Checked 2026-12-12. The [source review](https://github.com/wyih/Auto-research-in-sleep/blob/business-research-suite-v0.13.0/docs/BUSINESS_SUITE_UPSTREAM_REVIEW.md) separates adopted revisions from sources monitored for reference. The entries below update the historical records that follow.
@@ -57,6 +78,8 @@ MIT License
 Copyright (c) 2026 John Barrios
 Copyright (c) 2026 Lu Han
 Copyright (c) 2026 econ-reference-matcher contributors
+Copyright (c) 2025 Zhuang Liu
+Copyright (c) 2026 Antonio Mele
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -6,6 +6,16 @@
 
 每个阶段都有明确产出文件,你可以随时停下来检查、改方向、再让它继续。
 
+### 先选一条最适合你的入口路径
+
+不用一次记住 28 个技能。按你手头的材料和熟练度，从下面三条路径里选一条开始即可：
+
+| 路径 | 适合谁 | 先用什么（无需走全流程） | 需要数据账号吗 |
+|---|---|---|---|
+| **单点试用** | 第一次用、只用过网页版 AI，或已有半成品初稿 | 精读外部论文、给段落找引用、学术润色、送审前预审 | 不需要 |
+| **完整实证论文** | 从开题到定稿的学位论文（含 MPAcc）或期刊工作论文 | 按默认 28 技能逐阶段推进，用 `BUSINESS_RUN_PASSPORT.md` 记录进度与门控 | 到「拿数据」阶段再按来源准备 |
+| **高阶核查与工具** | 需要复现核查、自建解析/匹配脚本或跨模型复核 | 默认组 + 按需加装 `research-implement-feature`、`citation-crosscheck`、`keenable-search`，配合 `replication-check` 与正文数字追踪 | 视项目数据权限而定 |
+
 ---
 
 ## 1. 开始前准备
@@ -42,7 +52,7 @@
 # 1. 克隆仓库并切到本 release
 git clone https://github.com/wyih/Auto-research-in-sleep.git
 cd Auto-research-in-sleep
-git checkout business-research-suite-v0.13.0
+git checkout business-research-suite-v0.14.0
 ```
 
 **Kimi Code 用户:**
@@ -161,6 +171,10 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 ### 从分析脚本核对到正文
 
+- **检查面板结构**　在估计固定效应、构造滞后项或开展事件研究前，可用 `data-analysis-bridge/scripts/check_panel_structure.py` 检查 CSV/TSV 面板（支持 `.gz`）。脚本核对主键是否重复或为空、观测期内是否断档，并分别报告单期单位占全部单位和去重后观测的比例。单期单位不提供组内变异，实际删除数以估计样本为准。
+  - CSMAR/CNRDS 导出文件在表头下有一行说明时，加 `--skip-after-header 1`。检查年度连续性用 `--time-step 1`，同一整数期间需统一写法，单位代码可保留前导零。
+  - 默认允许非平衡面板。研究设计要求严格平衡时加 `--require-balanced`。用 `--write-missing missing.csv` 导出缺失组合时，另选输出文件，避免覆盖原始数据。
+  - 对 `.rds`、`.parquet` 或 `.dta` 文件，在 R 或 Stata 中做等价检查。
 - **检查复现包**　说「请在干净副本里按说明重跑，逐项核对表、图和正文数字」。提供已授权的数据和入口命令。用模拟数据时，报告只确认流程能否运行。没有产生新文件、只留下表头或沿用了旧结果，都要说明。
 - **核对 Word 正文**　让生成回归表的脚本同时导出 `in_text_numbers.csv`，每行写清数字名称、报告值和来源脚本。然后说「核对正文第 2 段的处理效应与 treated_estimate 是否一致」。同一个数出现在别的列里，不能证明引述正确。详见[数字核对说明](../skills/business-number-audit/references/number-audit-checklist.md)。
 - **记录研究进展**　每轮估计前写下问题，之后记录运行过的全部设定、失败原因、代码和数据版本。输入改变后，受影响的旧结果要重跑才能用于新稿。交接时附上已确认的决策、放弃的方案、AI 用途和核验方式。
@@ -208,7 +222,7 @@ bash tools/smart_update_kimi.sh --apply --project ~/my-thesis
 ```bash
 cd Auto-research-in-sleep
 git fetch origin --tags
-git checkout business-research-suite-v0.13.0
+git checkout business-research-suite-v0.14.0
 
 # Codex / Antigravity 线:
 bash tools/install_aris_codex.sh ~/my-thesis --groups business-research --reconcile --skip-new
@@ -243,6 +257,15 @@ bash tools/install_aris.sh ~/my-thesis --platform claude --uninstall
 - **想知道审稿意见可信吗** → 审阅类 skill 默认是同族模型互审,结果诚实标注 `same-family / provisional`;需要跨族复审时,按 `docs/KIMI_ADAPTATION.md` 注册 `mcp-servers/llm-chat`。
 
 ## 近期技能增补
+
+**v0.14.0** 仍默认安装 28 个技能。指南开头按「单点试用」「完整实证论文」「高阶核查与工具」提供三条上手路径。
+
+- **熟悉新数据与制度**　借鉴 John Barrios 的 `new-setting`，先查样本覆盖、信息可得时间、标识符变更、制度执行和字段定义，区分哪些缺口影响描述统计、哪些影响因果解释。只读代码审计不直接打开受限原始数据。
+- **估计前检查面板**　新增流式脚本 `check_panel_structure.py`，检查主键、单期单位、内部断档与平衡性，可导出缺失组合。默认允许非平衡面板。
+- **写作与图表**　修复 TeX 样稿正文提取并重算旧缓存。参考 Zhuang Liu 的写作、图表和原图核查方法，核对共识表述、正文与附录、图注和最终尺寸下的可读性，审阅意见标明原图位置。补充 LaTeX 数学符号、定理环境及 `booktabs`、`\input{}`、`threeparttable` 表格约定。
+- **核对引文**　可按清单离线核对本地文献的题名与 DOI，识别中文章节边界和多 DOI 歧义。身份匹配后仍要读原文，判断能否支持正文主张。
+- **修改学术报告**　采用 Lu Han 的 `econ-slides-skill` v0.4.1 做法，从现有幻灯片出发，只改指定页，核对讲稿和幻灯片数字。讨论人先查附录，最多聚焦三个关键问题，另行标明自己的计算。
+- **安装后查找参考文件**　修复 Codex 和 Kimi 平铺安装后 11 个技能的 33 处输出协议链接。
 
 v0.13.0 保留 28 个默认技能。除复现、正文数字核验和预审更新外，还增加了以下用法。
 

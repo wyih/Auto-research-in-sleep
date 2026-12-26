@@ -55,7 +55,7 @@ For style learned from supplied writing samples, route to `business-author-style
 
 When the user selects Cochrane, McCloskey, or Shapiro guidance, or requests an economics-style first draft or alternative structure, read [economics writing craft](references/economics-writing-craft.md). This optional framework covers the whole manuscript; apply the requested parts without requiring a style-profile file or restructuring an existing paper unless asked.
 
-For requested humanizing or prose cleanup, or a concrete recurring style issue, read [academic prose editing](references/academic-prose-editing.md), adapted from `econ-humanizer` and `econ-humanizer-plus`. Preserve meaning, uncertainty, numbers, citations, and the author's voice; inspect patterns in context rather than applying word or punctuation bans.
+For requested editing suggestions, humanizing, prose cleanup or a concrete recurring style issue, read [academic prose editing](references/academic-prose-editing.md), adapted from `econ-humanizer` and `econ-humanizer-plus`. Inspect patterns in context. Preserve meaning, uncertainty, numbers, citations and the author's voice.
 
 ### Step 3: Draft by Section
 
@@ -96,17 +96,24 @@ Before finalizing, scan for:
 - missing sample-construction detail
 - unsupported mechanism language
 - related-work overclaim
+- claims of consensus (“widely believed”, “学界普遍认为”). Cite evidence for the breadth of agreement or narrow the statement to the specific studies or assumption the sources support.
 - source claims with unresolved source-audit issues
 - manufactured contrasts such as "not X, but Y" or `不是……而是……` when X is not a real interpretation or claim that the paper must reject
 - repeated background -> gap -> contribution -> generic implication scaffolds across paragraphs
 - automatic "first, second, finally," "on the one hand/on the other hand," rule-of-three, or paired theoretical/practical contribution structures without distinct supporting content
 - defensive wording, per the scan list in `../shared-references/business-confident-prose.md`: stacked hedges, per-paragraph caveats outside the limits discussion, self-defence ("we do not claim", "our goal is merely"), reviewer-facing prebuttals that apologize for the sample, setting, or design
 
-For each style finding, quote the exact sentence or paragraph and explain which contrast or scaffold lacks substantive support. If the affirmative claim stands after removing the setup, state it directly. Rewrite from the paper's claim, evidence, or boundary; do not replace one stock phrase with another.
+When reporting a style finding, quote the exact sentence or paragraph and explain which contrast or scaffold lacks substantive support. If the affirmative claim stands after removing the setup, state it directly. Base any proposed edit on the paper's claim, evidence or boundary. Do not replace one stock phrase with another.
+
+For a full final draft, read all figure captions, table titles and notes separately after the last edits, including the appendix. Check spelling, definitions, units and values against the exhibits. Use consistent spelling and hyphenation for the same term in the same role (e.g. `non-GAAP`).
+
+For LaTeX, follow the journal's citation package. With natbib, use `\citet` when the author fills a grammatical role and `\citep` for a removable parenthetical citation. Read the sentence without the parenthesis, inspect rendered spacing and check for duplicate keys or duplicate works in the bibliography. Distinguish working papers from published versions.
+
+For submission preparation, compare the portal's plain-text abstract, symbols and links with the final PDF and flag leftover commands. When preparing a blind review or public source package, exclude private comments, tracked changes and obsolete files from the delivery copy. Check metadata and apply the venue's anonymity rules. Preserve required credits and leave the working originals intact. Mark unavailable files or portal fields unchecked.
 
 ## Output
 
-Create or update `paper/` using the existing ARIS LaTeX conventions when full manuscript generation is requested. For section-only work, update the requested section file.
+For suggestions only, leave the manuscript unchanged and return the necessary edits with reasons. For direct edits, update only the requested sections. Use the existing ARIS LaTeX conventions in `paper/` for full manuscript generation.
 
 ## Rules
 

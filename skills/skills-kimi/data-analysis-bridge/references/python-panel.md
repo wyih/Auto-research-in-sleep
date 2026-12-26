@@ -26,7 +26,7 @@ For a state-assigned policy, choose covariance and cluster variables from that a
 
 ## Verify and hand off
 
-Validate observation-key uniqueness and date-valid joins before estimation. Capture the actual regression sample, cluster count, fixed effects, omitted terms, estimate, standard error, confidence interval, and model ID. Retain a machine-readable table using the existing `results-to-docx` coefficient contract when that output is requested.
+Validate observation-key uniqueness and date-valid joins before estimation (for CSV/TSV inputs, `scripts/check_panel_structure.py` provides a stdlib pre-check for duplicate keys, blanks, singletons, internal period gaps, and balance). Capture the actual regression sample, cluster count, fixed effects, omitted terms, estimate, standard error, confidence interval, and model ID. Retain a machine-readable table using the existing `results-to-docx` coefficient contract when that output is requested.
 
 Compare implementations only after aligning missingness, singleton handling, weights, absorbed effects, covariance corrections, and degrees of freedom. Reuse [design diagnostics](../../shared-references/business-empirical-diagnostics.md) for the selected method and [empirical figures](empirical-figures.md) when plotting results.
 

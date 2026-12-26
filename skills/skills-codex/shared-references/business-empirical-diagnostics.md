@@ -4,7 +4,7 @@ Read the section for the design being planned, implemented, interpreted, or desc
 
 ## Panel construction and inference
 
-Establish the observation unit and key uniqueness before merges. Use date-valid identifier links, inspect unmatched/ambiguous records and join expansion, and record attrition at consequential filters. Specify missing codes, denominators, winsorization/trimming, and lag availability from the design rather than generic defaults.
+Establish the observation unit and key uniqueness before merges. Use date-valid identifier links, inspect unmatched/ambiguous records and join expansion, and record attrition at consequential filters. For CSV/TSV panel files, you can run `data-analysis-bridge/scripts/check_panel_structure.py` before estimation to verify unique `(unit, time)` keys, blank IDs, singleton shares among units and unique observations, internal period gaps, and optional strict balance. Singleton units provide no within-unit variation. Check the estimation sample for actual exclusions. For `.rds`, `.parquet`, or `.dta` panels, run the equivalent check in R or Stata. Specify missing codes, denominators, winsorization/trimming, and lag availability from the design rather than generic defaults.
 
 Before estimation state the identifying variation, fixed effects, treatment/assignment level, and dependence motivating clustering. Record the estimation sample and actual cluster count. For few independent clusters, use a justified small-sample correction, bootstrap, or randomization approach supported by the design and installed implementation.
 

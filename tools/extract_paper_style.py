@@ -71,7 +71,7 @@ Output schema
       "resolved_path":  "<absolute path or URL>",
       "fetched_at":     "<ISO 8601 UTC>",
       "content_sha256": "<hex>",
-      "tool_version":   "1"
+      "tool_version":   "2"
     }
 
 <cache>/style_profile.md:
@@ -123,7 +123,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-TOOL_VERSION = "1"
+TOOL_VERSION = "2"
 ARXIV_ID_RE = re.compile(r"^\d{4}\.\d{4,5}(v\d+)?$")
 # Match any URL whose host is overleaf.com (or *.overleaf.com) AND whose path
 # contains "/project/...". Rejects regardless of trailing slash, query string,
@@ -251,8 +251,14 @@ INLINE_MATH_RE = re.compile(r"(?<!\\)\$[^$]+?(?<!\\)\$")
 
 def _strip_tex(text: str) -> str:
     """Strip TeX commands to leave roughly natural-language prose for sentence stats."""
-    text = re.sub(r"\\begin\{[^}]+\}.*?\\end\{[^}]+\}", " ", text, flags=re.DOTALL)
-    text = re.sub(r"%.*", " ", text)
+    # A commented opening delimiter must not consume the next real float.
+    text = re.sub(r"(?<!\\)%.*", " ", text)
+    text = re.sub(
+        r"\\begin\{((?:figure|table|tabular|tabularx|longtable|equation|align|gather|multline|tikzpicture|"
+        r"algorithm|lstlisting|verbatim|thebibliography)\*?)\}.*?\\end\{\1\}",
+        " ", text, flags=re.DOTALL,
+    )
+    text = re.sub(r"\\(?:begin|end)\{[^}]+\}", " ", text)
     text = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})*", " ", text)
     text = re.sub(r"[{}]", " ", text)
     text = re.sub(r"\$[^$]*\$", " MATHEXPR ", text)
@@ -500,7 +506,15 @@ def main() -> int:
     manifest_path = cache_dir / "source_manifest.json"
     profile_path = cache_dir / "style_profile.md"
 
-    if manifest_path.exists() and profile_path.exists() and not args.force:
+    cache_hit = manifest_path.is_file() and profile_path.is_file() and not args.force
+    if cache_hit and kind in ("local_tex", "local_dir"):
+        # Version 1 could cache an empty sentence profile for an entire document.
+        try:
+            cached = json.loads(manifest_path.read_text(encoding="utf-8"))
+            cache_hit = isinstance(cached, dict) and cached.get("tool_version") == TOOL_VERSION
+        except (OSError, ValueError):
+            cache_hit = False
+    if cache_hit:
         print(f"# cache hit: {cache_dir}", file=sys.stderr)
         print(str(cache_dir))
         return 0

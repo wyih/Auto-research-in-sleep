@@ -1,7 +1,7 @@
 ---
 name: citation-audit
 description: "Zero-context verification that every bibliographic entry in the paper is real, correctly attributed, and used in a context the cited paper actually supports — catching hallucinated authors, wrong years, fabricated venues, version mismatches, and wrong-context citations. Use when user says \"审查引用\", \"check citations\", \"citation audit\", \"verify references\", \"引用核对\", or before submission to ensure bibliography integrity."
-argument-hint: "[paper-directory-or-bib-file] [--uncited] [— soft-only]"
+argument-hint: "[paper-directory-or-bib-file] [--uncited] [--local-sources <manifest.json>] [— soft-only]"
 allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, WebSearch, WebFetch, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
 
@@ -86,6 +86,41 @@ If the user passed `--uncited`, also compute the set difference `bib_keys \ cite
 
 Save the extracted contexts to `paper/.aris/citation-audit/contexts.txt` so the reviewer can read it directly. Use the paper-dir-relative path `.aris/citation-audit/contexts.txt` when recording the file in `audited_input_hashes`; do not stage under `/tmp` or other transient locations that the verifier cannot rehash later.
 
+### Step 2.5: Build local citation evidence packets (opt-in)
+
+Run only with `--local-sources <manifest.json>`. Use only explicitly listed
+files inside the paper directory, with relative paths. For cited keys, check the
+manifest against the bibliography DOI or title and the contexts from Step 2.
+Keep the user's original intact. The helper expects a JSON array of unique keys.
+
+```json
+[
+  {
+    "key": "example2026",
+    "doi": "10.0000/example",
+    "title": "Example Study",
+    "contexts": [{"file": "sections/intro.tex", "line": 12, "sentence": "A cited claim."}],
+    "sources": ["sources/example2026.pdf"]
+  }
+]
+```
+
+With the paper directory and manifest path resolved, locate
+`citation_source_precheck.py` through the [canonical helper resolver](../shared-references/integration-contract.md).
+Run `python3 "$CITATION_SOURCE_PRECHECK" "$PAPER_DIR" "$SOURCE_MANIFEST"`.
+On success, save stdout as `.aris/citation-audit/source-precheck.json` under the
+paper directory. If the helper fails or is missing, warn and continue the normal
+audit (Policy B). Never reuse a stale report from a previous run.
+
+The preflight reads only the named local files. PDF first-page text extraction
+uses the optional `pypdf` package. UTF-8 `.txt` and `.md` exports work with the
+standard library. The first 40 lines and recognized section headings only
+approximate the boundary of the front matter. Inspect the title page for
+inline references, unusual headings or version conflicts. Report `missing`,
+`mismatch`, `unreadable` and `ambiguous` as preparation issues. Even a
+`confirmed` match only selects a candidate for reading. Step 3 still applies.
+Keep source files local. Share only authorized evidence for the current key.
+
 ### Step 3: Send each entry to a fresh reviewer (same-family provisional by default)
 
 For each **cited** bib entry — i.e., each key in `cited_keys` with at least one extracted citation context — launch a fresh Kimi Code subagent reviewer agent. Do not reuse the same reviewer across entries. Do **not** spawn an agent for entries in `bib_keys \ cited_keys`; those are detect-only and surface only when `--uncited` is explicitly enabled (see "Uncited Entry Detection" below).
@@ -106,6 +141,7 @@ kimi_subagent:
 
     ## Where this entry is cited in the paper
     [paste extracted contexts]
+    [if enabled, include the permitted identity evidence and status for this key]
 
     For this entry, verify:
     1. EXISTENCE: does this paper exist at the claimed arXiv ID / DOI / venue?
@@ -474,6 +510,11 @@ contexts. Do NOT hash extracted contexts from `/tmp` or other transient
 paths — if you need to stage extracted contexts, materialize them under
 `paper/.aris/` so the verifier can rehash reproducibly. Do NOT hash
 repo-wide unions or the reviewer's self-reported opened subset.
+
+When local source preflight was used, also hash the exact input manifest
+and saved report. Include the recorded SHA-256 for every hashed candidate. A changed
+candidate can change the result for the citation even when it did not match.
+Rerun the preflight after staging a previously missing source file.
 
 **Path convention** (must match `verify_paper_audits.sh`): keys are
 **paths relative to the paper directory** (no `paper/` prefix — the

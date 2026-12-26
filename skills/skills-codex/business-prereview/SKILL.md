@@ -37,6 +37,7 @@ In teaching mode, wait for the student's answers before sharing a diagnosis. Nev
 Read the manuscript, exhibits, notes, appendices, and relevant sources. Use project equivalents where available.
 
 - Carry forward open audit issues and decision cards in `BUSINESS_RUN_PASSPORT.md`.
+- Review each supplied appendix, including an Internet Appendix, for the same clarity as the paper. Check whether each section explains the purpose, sample and interpretation of its exhibits. A self-contained caption or note can supply that explanation.
 - Check the method against `empirical-design/RESEARCH_DESIGN.md` (Phase 0) or `empirical-design/CASE_PROTOCOL.md`. For quantitative work, examine identification, variable construction, inference, and robustness. For cases, check triangulation, replication logic where relevant, and the chain from source to within-case explanation. Do not demand statistical representativeness.
 - Compare the claims with `CLAIMS_FROM_EVIDENCE.md`, `BUSINESS_NUMBER_AUDIT.md`, and `SOURCE_CLAIM_AUDIT.md`. Flag claims above their evidence ceiling.
 - Use [field referee checks](references/field-referee-checks.md) for journal reviews and relevant accounting or finance issues in theses. When assessing novelty, compare the draft with the actual nearest literature. Verify relevant studies from the literature map, a novelty check, or the sources themselves.
@@ -62,7 +63,9 @@ Preserve unresolved `EVIDENCE_GAP` items even when dropping or merging a critici
 
 ## Comments and revision plan
 
-Locate each strength or criticism in the draft. Explain the evidence, its consequence, and the smallest correction or check that would resolve the issue. Recommend additional analysis only when it answers a substantive question.
+Locate each substantive or editorial comment by section, page or exhibit. Add a short searchable phrase copied exactly from the reviewed version when available. For a scan, figure or omission, identify the panel, cell or nearest heading. Never invent a quotation or rely on a line number alone.
+
+Locate strengths as well. Explain the evidence, its consequence, and the smallest correction or check that would resolve the issue. Recommend additional analysis only when it answers a substantive question.
 
 - **Thesis** — Use [committee comment patterns](references/comment_patterns.md) for the overall assessment, strengths, weaknesses, revision requests, and conditional recommendation (可送审 / 大修后送审 / 暂不建议送审). Use Chinese by default for Chinese programs.
 - **Journal** — In the manuscript's language, briefly distinguish the question, claimed contribution, and supported result. Separate major comments from minor editorial notes. Give a readiness recommendation when requested, using the journal rubric.

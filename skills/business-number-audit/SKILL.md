@@ -62,6 +62,8 @@ For every empirical claim, statistic, coefficient, standard error, p-value, samp
 - confirm the manuscript describes the same dependent variable, sample, treatment, controls, fixed effects, and clustering
 - confirm null, mixed, and fragile findings are not presented as stronger than the outputs support
 
+After an edit on either side, trace repeated numbers, variable names and exhibit labels in both directions between the main text and any appendix (including a separate Internet Appendix). Check against the underlying output or case record. Preserve differences explained by distinct samples or specifications. Log unavailable material as unchecked.
+
 ### Step 3: Specification Audit
 
 Check:
@@ -73,7 +75,8 @@ Check:
 - event windows and treatment timing
 - dropped observations and merge attrition
 - omitted variables or empty cells in logs
-- figure labels, table captions, and appendix references
+- figure labels and table captions
+- each cross-reference between the manuscript and appendices in the final version. Follow it to the intended section, table, panel or column and verify the specification there, even when the number still resolves.
 
 ### Step 4: Update The Ledger
 

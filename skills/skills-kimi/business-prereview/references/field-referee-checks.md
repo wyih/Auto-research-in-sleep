@@ -41,18 +41,20 @@ Cluster choices follow treatment assignment and the residual dependence relevant
 
 ## Comment and revision structure
 
-A substantive comment identifies:
+Include the following in a substantive comment.
 
-- topic and severity, expressed through the existing P0/P1/P2 scheme when helpful;
-- location: section, page, table/column, figure, equation, or source output;
-- the observed issue and the evidence supporting it;
-- why it changes the main conclusion or contribution in this literature;
-- a concrete correction, verification, or requested evidence;
-- the condition that would resolve it, and the suite skill responsible when a routed plan is requested.
+- Topic and severity under the existing P0/P1/P2 scheme when helpful
+- Location in the reviewed version (section, page, table/column, figure, equation or source output) and a short exact phrase the author can search for when available
+- Observed issue and supporting evidence
+- Consequences for the main conclusion or contribution in this literature
+- Concrete correction, verification or evidence request
+- Resolution condition and responsible skill when a routed plan is requested
 
 Use `verified`, `needs_verification`, or an equivalent explicit distinction for the evidence behind a criticism. Confirm a suspected number/sample error against the exhibit or output when available. Do not invent a coefficient, table number, sample filter, citation, or missing test.
 
-Keep substance comments and editorial notes distinct within the requested report. A separate editing file is optional. A revision plan can record dependencies: for example, verify the information date before rebuilding a variable, then rerun the affected model before revising its interpretation. Do not require three deliverables for a narrow review.
+Use the same location standard for editorial notes. Verify that a text search finds the intended passage. Disambiguate repeated wording with the section or panel. For an image or an omission, give the nearest verifiable location.
+
+Keep substantive comments and editorial notes distinct within the requested report. A separate editing file is optional. A revision plan can record dependencies, for example verifying the information date before rebuilding a variable, rerunning the affected model and revising its interpretation. Do not require three deliverables for a narrow review.
 
 ## Journal context
 
@@ -62,4 +64,4 @@ Assess journal fit when requested or within an agreed submission review. Do not 
 
 Completion means the requested review delivers verifiable substantive judgments and usable corrections, with editorial issues identified separately when present.
 
-Adaptation credits and retained MIT notice: [Barrios sources](../../shared-references/business-source-attribution.md).
+See [sources, adaptation notes and MIT notice](../../shared-references/business-source-attribution.md).

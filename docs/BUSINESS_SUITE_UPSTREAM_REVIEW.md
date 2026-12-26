@@ -1,5 +1,71 @@
 # Business Research Suite 外部来源更新核对
 
+## v0.14.0 · 2026-12-26
+
+本版汇总 12 月 19 日和 26 日两轮核对。版本号对应发布的套件，各来源的采用版本见[维护表](BUSINESS_SUITE_MAINTENANCE.tsv)。
+
+### 12 月 26 日 · 全量上游核对与新来源吸收
+
+逐仓运行 `git ls-remote --symref <仓库> HEAD` 复核 12 月 19 日全部 13 个已登记来源，并新评估 `awesome-econ-ai-stuff` 与 `panel-balance`。13 个既有来源中 6 个更新、7 个未变；默认商科组保持 28 个技能不变。
+
+| 来源 | 12 月 19 日 | 12 月 26 日 | 本轮处理与依据 |
+|---|---|---|---|
+| [Barrios](https://github.com/Barrios88/barrios-skills/compare/680c983...a4ac009) | 680c983 | a4ac009（+8） | 吸收 `new-setting` 陌生数据/制度调研方法至 `skills/empirical-design-plan/references/new-setting-audit.md` 并接入通用与 Codex 覆盖源；吸收 `course-tutor` 只读审计不直接打开受限原始数据的护栏至 `audit-code.md`，跳过绑课陪学流程。 |
+| [econ-slides-skill](https://github.com/hanlulong/econ-slides-skill/compare/82bc4bb...57fc251) | 82bc4bb | 57fc251（+7，v0.4.1） | 吸收从已有幻灯片出发、局部修改保护与保留删页、仅阻断观众可见缺陷、幻灯片/讲稿数字对账、机密稿件前置确认及讨论人三点聚焦规则至 `business-research-talk`。未引入上游 `.sty` 主题与脚本套件。 |
+| [ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/compare/cc50a8d...d2d7484) | cc50a8d | d2d7484（+12，5 PR） | #547/#556/#557/#558 仅更新 README/榜单徽章，跳过；#539（`0676e3d`）仅涉及通用线 Codex fan-out 子代理与安装脚本，不影响默认 28 商科技能，本轮暂缓。 |
+| [AI-research-feedback](https://github.com/claesbackman/AI-research-feedback/compare/429e9f2...686ebb1) | 429e9f2 | 686ebb1（+2） | 精简 5 个技能的描述（其中 [`review-paper-light`](https://github.com/claesbackman/AI-research-feedback/commit/c2188efb1b10dff89a5a66857bca06464c2717af) 保留首句并删去耗时承诺）及修正 README 表格数字。无需改写。 |
+| [Writing Guide](https://github.com/zlab-princeton-internal/writing-guide/compare/95d019a...09252b8) | 95d019a | 09252b8（+2） | 署名增加 X 链接，精简 Related 链接，将原 `LLM.5` 合并入 `LLM.1`（12 月 19 日已吸收）。[`LLM.3`](https://github.com/zlab-princeton-internal/writing-guide/commit/a5977531beadef318079e446663279f99b07744d) 同时撤下了对 `AI Paper Checking` 的点名推荐。无需改写。 |
+| [Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide/compare/012037c...9efba2e) | 012037c | 9efba2e（+2） | 仅署名加 X 链接与精简 Related 链接，正文未变，无需改写。 |
+| HERO / Ingar / econ-reference-matcher / econ-writing-skill / HonestDiD / Research Group Kit / AI Paper Checking | 同 12/19 | 未变 | 保持既有记录（`f15d9e0`、`6d9ba7c`、`7fd344d`、`f2bf7a2`、`6813f02`、`af987e8`、`df002c9`）。 |
+| [panel-balance](https://github.com/meleantonio/panel-balance/tree/dc58c6e)（新增，MIT） | — | dc58c6e | 改编为面向商科非平衡面板的纯标准库流式体检脚本 `skills/data-analysis-bridge/scripts/check_panel_structure.py`（主键唯一性、空白 ID、singleton 单元与观测占比、观测期内部断档、`--skip-after-header`、`.csv.gz`/TSV/自定义编码、可选 `--time-step` 与 `--require-balanced`），由 `tests/test_business_panel_check.py` 验证。 |
+| [awesome-econ-ai-stuff](https://github.com/meleantonio/awesome-econ-ai-stuff/tree/dd890d5)（新增，CC0 1.0） | — | dd890d5 | 借鉴 `EXPERTISE_PATH_PLAN.md` 在[使用指南](BUSINESS_SUITE_GUIDE_CN.md)顶部增加三路径入门导览；从 `latex-econ-model` 与 `latex-tables` 提炼精简 LaTeX 数学与表格片段约定并入 `economics-writing-craft.md`。其余 15 个技能（10 个入门模板、4 个通用 Python 工程技能、1 个纯交换 Cobb-Douglas Julia GE 模板）均跳过。 |
+
+完整版本链接、许可与 MIT 声明见[来源与署名](../skills/shared-references/business-source-attribution.md)。
+
+### 12 月 19 日 · v0.13.0 之后的核对
+
+以 v0.13.0（`edb0b10`）的登记表为准，逐仓运行 `git ls-remote --symref <仓库> HEAD`。10 个既有来源中只有 ARIS 更新。HonestDiD 默认分支是 `master`，其余 9 个为 `main`。本轮另核对 3 个写作与审阅来源，默认商科组仍为 28 个技能。
+
+| 已登记来源 | 12 月 12 日 | 12 月 19 日 |
+|---|---|---|
+| [ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/compare/ae2e4ae...cc50a8d) | ae2e4ae | cc50a8d |
+| [AI-research-feedback](https://github.com/claesbackman/AI-research-feedback/tree/429e9f2) | 429e9f2 | 429e9f2 |
+| [econ-slides-skill](https://github.com/hanlulong/econ-slides-skill/tree/82bc4bb) | 82bc4bb | 82bc4bb |
+| [HERO](https://github.com/wanshuiyin/HERO-Anti-OverDefense/tree/f15d9e0) | f15d9e0 | f15d9e0 |
+| [Ingar reviewer](https://github.com/Ingar30/reviewer/tree/6d9ba7c) | 6d9ba7c | 6d9ba7c |
+| [Barrios](https://github.com/Barrios88/barrios-skills/tree/680c983) | 680c983 | 680c983 |
+| [econ-reference-matcher](https://github.com/mimaowang/econ-reference-matcher/tree/7fd344d) | 7fd344d | 7fd344d |
+| [econ-writing-skill](https://github.com/hanlulong/econ-writing-skill/tree/f2bf7a2) | f2bf7a2 | f2bf7a2 |
+| [HonestDiD](https://github.com/asheshrambachan/HonestDiD/tree/6813f02) | 6813f02 | 6813f02 |
+| [Research Group Kit](https://github.com/eesleyc/research-group-kit/tree/af987e8) | af987e8 | af987e8 |
+
+#### ARIS 增量与取舍
+
+`git rev-list` 对 `ae2e4ae..cc50a8d` 计得 23 个提交，其中非合并提交 12 个、合并提交 11 个。主线合并 10 次，另有 [#528](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/pull/528) 在 `b51702c` 并入 #534，合计涉及 11 个 PR。上游采用 MIT 许可，选择性移入的代码、测试与本地改动见[随包署名](../skills/shared-references/business-source-attribution.md)。
+
+| PR 与提交 | 本轮处理及依据 |
+|---|---|
+| #525 `b25f193` | 修复样稿统计将整个 TeX 文档当作非正文删除的问题。按环境名称配对，保留摘要和列表，补测注释、百分号、独立表格和旧版 TeX 缓存重算。 |
+| #529 `7f14266` | 修正 Codex 包内 11 个顶层技能指令的 33 处输出协议路径。用源目录和真实平铺副本检查目标，保留二级参考文件的合法路径。Kimi 由生成器同步。 |
+| #528、#534 `e859774`、`b51702c`、`887cfeb` | 纳入按清单启用的离线身份预检。仅检查列出的本地源文，PDF 首页提取可选用 `pypdf`。增加中文摘要、中文编号、参考文献等边界和多 DOI 歧义处理。身份匹配后仍须读原文判断支持关系。 |
+| #532 `b5929ac` | 暂缓。商科已有可行性判断、证据分级和缩小主张的路径。通用线新增评审调用、转向次数与重启记录，两套自动评审文件均有补丁冲突。本轮不改变通用流程。 |
+| #530 `0cd3c53` | 跳过 WebRouter 的额外运行环境及向公共后端发送查询和链接的通道。 |
+| #527 `072c004` | 跳过 MiniMax-M4 模型清单，本次功能不依赖该 MCP。 |
+| #531 `9e5e759`、`9fec5a6` | 跳过上游 Linux 插件发现工作流与排障说明。 |
+| #533 `dc165fc`、#535 `71d68cd`、#536 `5cf27fe` | 前两项只更新方向检查文章，后一项只登记外部项目。三项均跳过。 |
+
+#### 写作、图表与预审来源
+
+以下三项均由 Zhuang Liu（Princeton University，Zhuang Liu Lab）编写。本套件按商科场景自行改写，不复制或捆绑原仓正文、提示词、图例或论文清单。完整版本链接、许可和变更范围见[来源与署名](../skills/shared-references/business-source-attribution.md)。
+
+- [Writing Guide · 95d019a](https://github.com/zlab-princeton-internal/writing-guide/tree/95d019a57a179863b2d7b37c40f70fb9106a6196)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）用于核查共识表述、主文与附录、图表注释、引文和送审副本。引言保留理解结论必需的设计信息。只提建议时保留原稿。
+- [Figure & Table Guide · 012037c](https://github.com/zlab-princeton-internal/figure-guide/tree/012037c4b6a6b994c1cdc8f5ee37774b8b76a2c7)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）用于核查成稿字号、刻度和图表可读性。保留统计精度，表题位置遵循期刊要求。
+- [AI Paper Checking · df002c9](https://github.com/zlab-princeton-internal/ai-paper-checking/tree/df002c96aae0060fd5bcb0fdebb8c1e746394270)（[MIT](https://github.com/zlab-princeton-internal/ai-paper-checking/blob/df002c96aae0060fd5bcb0fdebb8c1e746394270/LICENSE)，© 2025 Zhuang Liu）用于核对原图、提供可检索的审阅定位。扫描件或缺失内容可用图板、单元格或相邻标题定位。
+
+未引入会议版面配额、文献综述位置、标点禁令、删减书目字段或专用传播流程。`paper-rating` 和 `peer-review` 的核对版本均未见独立许可文件，本轮不采用。
+
+本轮[维护表](BUSINESS_SUITE_MAINTENANCE.tsv)中的运行日期分别对应离线引文身份检查、TeX 样稿统计、数字追溯和复现产物检查。写作、附录、预审和图表说明由 `test_business_review_rules.py` 检查规则，未据此认定已完成真实论文的人工复核。
+
 ## v0.13.0 · 2026-12-12
 
 本次按 2026-11-02 已登记的 9 个来源和 12 月 4 日单独评估的 Research Group Kit 逐一核对默认分支。前 9 个中有 5 个更新。与 12 月 4 日相比，只有 AI-research-feedback 和 Research Group Kit 有新提交。商科组保留 28 个技能。版本号指本次核对的上游快照，各行说明实际采用的部分。
@@ -25,7 +91,7 @@
 
 [维护表](BUSINESS_SUITE_MAINTENANCE.tsv) 每个默认技能一行。`package_checked` 是安装、清单和文件检查日期。`behavior_checked` 只记录实际运行相应功能样例的日期，横线表示没有单独记录。规则测试只能验证指令是否保留。更新日期时附上真实检查依据，不能用文件修改时间代替。`source_revisions` 对应[来源记录](../skills/shared-references/business-source-attribution.md)和历史版本。`suite` 表示由本项目维护。
 
-在仓库根目录运行 `python3 tools/check_business_release.py`，核对每个技能的维护记录、来源、主文件和本地引用。发布后运行 `python3 tools/check_business_release.py --github-latest`，比对 GitHub 当前公开 Release、安装指南和本地文件。离线时用 `--published-tag business-research-suite-v0.13.0` 比较已获取的标签。离线检查不能证明 GitHub 已正式发布。
+在仓库根目录运行 `python3 tools/check_business_release.py`，核对每个技能的维护记录、来源、主文件和本地引用。发布后运行 `python3 tools/check_business_release.py --github-latest`，比对 GitHub 当前公开 Release、安装指南和本地文件。离线时用 `--published-tag business-research-suite-v0.14.0` 比较已获取的标签。离线检查不能证明 GitHub 已正式发布。
 
 ## 2026-11-02 历史记录
 

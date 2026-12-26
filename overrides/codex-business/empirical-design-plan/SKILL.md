@@ -92,6 +92,8 @@ Freeze a claim ladder: flagship, scoped, descriptive/measurement, and no meaning
 
 Run a small representative end-to-end feasibility preflight when possible. Maintain the best-case attainable count from the start. If the named design cannot reach its threshold, redesign or stop that branch before full production.
 
+When the project enters an unfamiliar dataset, vendor extract, foreign/new regulation, or unfamiliar reporting regime, read [new-setting audit](references/new-setting-audit.md) before freezing sample rules or writing production cleaning code. Audit the five setting areas (production/coverage, timing, entities/identifiers, rule applicability, and construct-to-field mapping), keep claim status, source provenance, and data checks separate, trace a purposeful learning sample, and separate blockers for descriptive work from blockers for causal interpretation.
+
 ### Phase 4: Build Table Shells
 
 Design a compact table sequence:

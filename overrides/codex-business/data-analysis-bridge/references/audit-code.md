@@ -8,7 +8,7 @@ For changed-code requests, establish endpoints and include relevant untracked fi
 
 Use a fresh reviewer context following [reviewer independence](../../shared-references/reviewer-independence.md). Supply the question, comparison endpoints, original file paths, available data/log paths, and the checks below. The reviewer reads primary artifacts directly; do not pass the executor's explanations, preferred diagnosis, or prior verdict. Use available subagent tools without prescribing a fixed number of reviewers. If independent execution is unavailable, perform the useful local audit and explicitly identify it as a local review, not an independent one.
 
-The reviewer reports findings without editing the production analysis. Small read-only diagnostics or isolated reproductions can resolve a concrete uncertainty. Reading data and running diagnostics must stay within the project's existing access and execution permissions.
+The reviewer reports findings without editing the production analysis. Small read-only diagnostics or isolated reproductions can resolve a concrete uncertainty. Reading data and running diagnostics must stay within the project's existing access and execution permissions. For restricted or licensed datasets, inspect scripts, logs, documentation, and small summary tables first; do not open raw restricted data files or paste licensed data values or credentials into chat or audit reports, and report any unrecorded count as a finding unless explicit access is granted for a targeted check.
 
 ## Check The Affected Empirical Flow
 

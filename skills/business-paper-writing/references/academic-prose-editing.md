@@ -2,6 +2,10 @@
 
 Read this for a requested academic prose cleanup, removal of generic AI-like phrasing, or a concrete style problem found while writing. Preserve the original argument, voice, and organization. Editorial patterns are prompts to inspect meaning; a word or punctuation mark does not establish AI authorship.
 
+For a direct revision, make the smallest changes that solve the problem. For suggestions only, leave the draft untouched. Give the original phrase, a proposed replacement and the reason for each necessary change. Omit cosmetic alternatives.
+
+For a requested independent second pass, use a fresh context when available and authorized. Read the current draft against the evidence before seeing earlier verdicts. Label a same-session reread a self-check. Ordinary polishing needs no extra reviewer.
+
 ## Preserve the claim before editing
 
 For each changed sentence, retain facts, attribution, negation, modality, scope, assumptions, comparison direction, units, aggregation, time window, numbers, formulas, citations, and null or mixed findings. Shorten only when the revised sentence still means the same thing.
@@ -61,6 +65,6 @@ After:
 
 The association, estimate, interval, and variables remain the same. If the original says the evidence is consistent with a monitoring mechanism, the edit must retain that interpretation's modality rather than state that monitoring caused the result.
 
-Completion means the requested text is revised and its factual and logical meaning is preserved. Explain material editorial choices when requested; do not add a separate audit artifact or a claim that the text will evade AI detection.
+Check that each edit or suggestion preserves the factual and logical meaning. Explain material editorial choices when requested. Do not add a separate audit artifact or a claim that the text will evade AI detection.
 
-Adaptation credits and retained MIT notice: [Barrios sources](../../shared-references/business-source-attribution.md).
+See [sources, adaptation notes and MIT notice](../../shared-references/business-source-attribution.md).

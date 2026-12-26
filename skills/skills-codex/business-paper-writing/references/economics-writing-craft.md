@@ -32,6 +32,8 @@ These are argumentative functions, not paragraph quotas. Use the existing manusc
 
 Motivation names the economic stakes and the unresolved question. Contribution prose explains what the paper establishes relative to prior work. A real conflict between theories or findings can motivate the paper; do not invent a rejected alternative to make the contribution sound stronger.
 
+Keep the identifying comparison and any qualification essential to the finding in the introduction. If a sentence needs a data release, tuning parameter or procedure defined only later, move that detail to Data or Research Design. If the version determines who is treated, explain that distinction briefly where the finding first appears.
+
 ## Literature and hypotheses
 
 Group close studies by question, mechanism, measurement, design, and findings. Explain what the relevant evidence establishes and where the new paper changes the answer. Credit prior contributions accurately and distinguish published and working-paper versions. Select close studies by relevance rather than a fixed citation count.
@@ -61,6 +63,8 @@ Keep null and mixed findings visible. Interpret intervals relative to economical
 
 Preserve the project's formalism and notation where they are necessary. Define symbols on first use and remind readers of distant definitions when needed. Introduce displayed equations verbally and number those referenced elsewhere.
 
+For LaTeX theory sections, keep symbol conventions consistent across prose, equations, and proofs (add a notation summary when symbols grow numerous). Use standard `amsmath`, `amsthm`, and `mathtools` environments (`definition`, `proposition`, `lemma`, `proof`, and `align` aligned on `=` for multi-line derivations), reference numbered equations with `\eqref{}`, wrap words inside math in `\text{}`, define macros for repeated operators (`\E`, `\Var`, `\Cov`, `\argmax`, `\ind`, partial derivatives), and avoid legacy `$$ ... $$` displays or `*` for multiplication. When a model includes numerical illustrations, verify equilibrium identities, first-order-condition residuals, and corner solutions before citing the output.
+
 ## Sentences, paragraphs, and author voice
 
 Use an identifiable subject and a verb that conveys the claim. Active voice often makes responsibility clear; passive voice remains useful when the actor is irrelevant. Keep the supplied authorial person and use it consistently. Tables and figures can serve as subjects when they provide the evidence.
@@ -74,6 +78,8 @@ For a requested prose cleanup, read [academic prose editing](academic-prose-edit
 Make exhibits readable on their own: define sample, variables, units, specifications, uncertainty, fixed effects, and clustering as relevant. Give readers enough information to identify the model behind a regression column. Explain the key comparison in the text; do not narrate every cell.
 
 Use figures for distributions, dynamics, nonlinearities, and patterns; use tables when exact values or specification comparisons carry the argument. Read [empirical figures](../../data-analysis-bridge/references/empirical-figures.md) when producing them. Preserve meaningful precision rather than rounding everything to a fixed number of decimals. Follow the journal's conventions for stars and notes.
+
+For LaTeX empirical tables, generate numeric table bodies from analysis scripts (`modelsummary`, `etable`, or `esttab ... booktabs fragment`) and include them via `\input{}` rather than transcribing coefficients by hand. Use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`) without vertical rules, attach table notes cleanly (`threeparttable`/`tablenotes` or the journal's caption/note structure), align numeric columns consistently, and verify that wide tables fit the compiled page margins without clipping.
 
 Keep critical evidence in the main argument. Organize supplementary analyses and proofs so referenced items can be found. Footnotes can hold useful detail that a typical reader can skip; they should not carry a missing definition or a claim-defining assumption.
 
@@ -91,4 +97,4 @@ When submission preparation is requested, verify the current outlet's replicatio
 
 Completion means the requested draft, section, or revision has this selected framework applied with factual and logical fidelity. Do not create additional reports or launch separate reviewers solely because the framework is available.
 
-Adaptation credits and retained MIT notice: [Barrios and Lu Han sources](../../shared-references/business-source-attribution.md).
+See [sources, adaptation notes and MIT notice](../../shared-references/business-source-attribution.md).

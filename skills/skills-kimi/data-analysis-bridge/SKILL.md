@@ -23,6 +23,10 @@ For an empirical run, record the question before estimation and append all speci
 
 For ordinary implementation, read [Python panels](references/python-panel.md) when Python estimation is selected, [empirical figures](references/empirical-figures.md) when producing a research figure, and the selected section of [design-specific diagnostics](../shared-references/business-empirical-diagnostics.md) when the analysis uses DiD, IV, RD, or a finance event study. Route text-variable construction to `business-text-measures` when its measurement workflow is needed.
 
+For CSV/TSV panel exports (including `.gz` or CSMAR/CNRDS files with a metadata description row), the optional [panel structure checker](scripts/check_panel_structure.py) checks `(unit, time)` key uniqueness, blank identifiers, singleton shares among units and unique observations, internal period gaps, minimum observations per unit, and balance before estimation. Singleton units provide no within-unit variation. Check the estimation sample for actual exclusions.
+
+Resolve the skill directory via [helper resolution](../shared-references/business-helper-resolution.md), then run `python3 "$ANALYSIS_SKILL_DIR/scripts/check_panel_structure.py" data/final/panel.csv --unit firm_id --time year` (add `--skip-after-header 1` for a vendor description row, `--time-step 1` for annual integer continuity, `--min-t N` for a per-unit minimum, or `--require-balanced` when the design requires a balanced panel). For `.rds`, `.parquet`, or `.dta` panels, run the equivalent key, singleton, and gap checks inside R or Stata.
+
 ## Inputs
 
 Read:

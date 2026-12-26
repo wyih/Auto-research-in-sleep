@@ -33,6 +33,7 @@ Read `../shared-references/business-claim-source-audit.md` for verdicts and outp
 Extract claims that need support:
 
 - cited-paper findings or arguments
+- claims of consensus, even without a citation (“widely believed”, “commonly assumed”, “conventional wisdom”, “学界普遍认为”). Check whether the sources establish how widespread the view is. One paper using an assumption supports attribution to that paper alone.
 - institutional facts
 - market, regulatory, or accounting-setting facts
 - trend claims
@@ -44,6 +45,8 @@ Extract claims that need support:
 For literature citations, use the shared reference's `Literature Claim Matching` rules to split compound claims and record the intended citation role separately from the verification verdict.
 
 ### Step 2: Verify Support
+
+For an optional local identity check, use only an explicitly supplied source list. Resolve `citation_source_precheck.py` via the [helper contract](../shared-references/integration-contract.md) and run `python3 "$CITATION_SOURCE_PRECHECK" "$PAPER_DIR" "$SOURCE_MANIFEST"`. The JSON array can contain entries such as `{"key":"tax","title":"Tax Reform","sources":["sources/tax.pdf"]}`. Paths stay inside the paper directory. A `confirmed` match identifies a candidate to read. It cannot establish support for a claim. If unavailable, record the gap and continue the usual checks.
 
 For each claim, check the cited source or project artifact. Assign:
 
