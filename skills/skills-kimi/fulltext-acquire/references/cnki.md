@@ -1,6 +1,10 @@
 # CNKI Site Recipe
 
-Use this recipe for an on-demand Chinese journal or thesis PDF. Invoke `browser-session-bridge` for every browser operation; keep this recipe independent of runtime-specific tool names.
+Use this recipe for Chinese journal or thesis discovery and on-demand PDF acquisition. Invoke `browser-session-bridge` for every browser operation. Keep this recipe independent of runtime-specific tool names.
+
+For **metadata-only discovery**, freeze the question and search criteria instead of a known title. Follow steps 1–2, use Advanced Search, then apply step 4 and the challenge, pagination and identity checks below. Select only promising rows for Detail Verification. End with the verified records or a specific gap and release the binding. Do not enter PDF Download or require a file, download receipt or fulltext manifest. Use the [shared search procedure](../../shared-references/business-literature-search.md) for alternative sources and coverage.
+
+For **acquisition**, follow the fulltext workflow for a frozen target. Discovery alone never establishes fulltext access.
 
 ## Entry And Search
 
@@ -8,7 +12,7 @@ Use this recipe for an on-demand Chinese journal or thesis PDF. Invoke `browser-
 2. Inspect fresh page state for the search input, authenticated-access state, and an actually blocking challenge.
 3. For acquisition, search the exact frozen title first. Fall back to a DOI or distinctive title fragment only when the exact title has no usable result; record the fallback rather than silently broadening it.
 4. Capture a bounded structured list from the current result page. Require these fields for each hit when present: `sequence`, `title`, `authors`, `source`, `date`, `database_type`, `citations`, `downloads`, and `online_first`. Keep any action reference opaque; do not emit or persist query-bearing detail URLs or encrypted export identifiers.
-5. Match the frozen title plus at least one independent identity field such as author, source, or year. Activate only that hit, then reacquire fresh detail-page state before further action.
+5. Wait for the results to refresh for the submitted query. For acquisition match the frozen title and at least one independent field such as author, source, or year. For discovery use the selected row's title and an independent field as the identity to verify. Open the record as described in Detail Verification.
 
 Observed selector hints, all of which must be revalidated against current rendered page state:
 
@@ -33,6 +37,8 @@ Selectors are current observations, not acceptance evidence. If a selector, labe
 ## Advanced Search
 
 Use advanced search only when the caller requests discovery or filters beyond exact-title acquisition. Freeze the requested criteria before interacting, and record requested versus visibly applied filters. Never silently drop an unavailable criterion.
+
+Open 高级检索 from the live search page or use the official [Advanced Search entry](https://kns.cnki.net/kns8s/AdvSearch) in the same authorized profile. Confirm the rendered form and institutional or individual access state. After submission inspect the resulting query, the active collection and filters, and fresh rows or a visible zero-result message. Distinguish a limited public view from a signed-in session. A login prompt that blocks the operation ends this discovery attempt.
 
 Supported dimensions:
 
@@ -90,6 +96,8 @@ Element presence, challenge text in a DOM/accessibility snapshot, locator visibi
 A genuinely visible slider, image puzzle, or press-and-hold challenge requires human handoff in the same tab. Do not drag, solve, or repeatedly activate it automatically. After handoff, reacquire fresh page and challenge state before resuming.
 
 ## Detail Verification
+
+Record the search tab ID and current tab IDs in the authorized browser. Click the matched visible title link once. CNKI may open a new tab while the search page stays unchanged. List tabs again after navigation, identify the newly opened CNKI detail tab by its ID and matching title, and bind to that tab before reading fresh page state. If the search tab itself navigated to the matching detail page, use it instead. If no unique destination can be verified, record the gap and stop this lookup. Do not click the title again or read an unrelated tab.
 
 On the article detail page:
 

@@ -70,6 +70,12 @@ PORTABLE_REFERENCES = (
     "business-wrds-policy.md",
 )
 
+# Installed with shared-references even when only one discovery skill is selected.
+PORTABLE_COMPONENTS = (
+    "openalex-citation-snowball/README.md",
+    "openalex-citation-snowball/build_citation_graph.py",
+)
+
 IGNORED_NAMES = {".DS_Store", "__pycache__"}
 IGNORED_SUFFIXES = {".pyc", ".pyo"}
 
@@ -117,7 +123,7 @@ def check() -> list[str]:
         problems.extend(compare_tree(SKILLS_ROOT / name, PACKAGE_ROOT / name, OVERRIDES_ROOT / name))
 
     packaged_refs = PACKAGE_ROOT / "shared-references"
-    for name in PORTABLE_REFERENCES:
+    for name in PORTABLE_REFERENCES + PORTABLE_COMPONENTS:
         source = reference_source(name)
         target = packaged_refs / name
         if not source.is_file():
@@ -146,10 +152,11 @@ def sync() -> None:
 
     packaged_refs = PACKAGE_ROOT / "shared-references"
     packaged_refs.mkdir(parents=True, exist_ok=True)
-    for name in PORTABLE_REFERENCES:
+    for name in PORTABLE_REFERENCES + PORTABLE_COMPONENTS:
         source = reference_source(name)
         if not source.is_file():
             raise FileNotFoundError(f"canonical shared reference missing: {source}")
+        (packaged_refs / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, packaged_refs / name)
 
 
@@ -175,7 +182,8 @@ def main() -> int:
     action = "verified" if args.check else "synchronized"
     print(
         f"Portable business mirror {action}: "
-        f"{len(PORTABLE_SKILLS)} skills, {len(PORTABLE_REFERENCES)} references"
+        f"{len(PORTABLE_SKILLS)} skills, {len(PORTABLE_REFERENCES)} references, "
+        f"{len(PORTABLE_COMPONENTS)} shared component files"
     )
     return 0
 

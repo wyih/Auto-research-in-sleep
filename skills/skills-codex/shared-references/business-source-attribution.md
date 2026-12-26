@@ -1,5 +1,9 @@
 # Source attribution for business research adaptations
 
+## Business Research Suite v0.14.2
+
+The [citation component](openalex-citation-snowball/README.md) is a Suite implementation based on the public [OpenAlex API recipes](https://help.openalex.org/how-to/api-recipes/) and [authentication rules](https://developers.openalex.org/api-reference/authentication). It uses the Python standard library. No external skill code, account or API key is bundled.
+
 ## Business Research Suite v0.14.1
 
 The [shared search procedure](business-literature-search.md) builds on the suite's [reference matching](#reference-matching) workflow. This patch adds staged query expansion, evidence requirements for novelty verdicts and a record of search coverage. It introduces no new upstream dependency.

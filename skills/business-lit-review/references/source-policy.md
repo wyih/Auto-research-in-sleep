@@ -21,6 +21,8 @@
 
 For discovery, follow the [shared literature search](../../shared-references/business-literature-search.md) within the permitted scope. Use the combinations below as starting points.
 
+For Chinese literature, apply its Chinese literature discovery section, including CNKI Advanced Search when authorized and independent Chinese indexes. A verified catalog record or abstract supports screening. Assign fulltext status separately.
+
 Search by combinations:
 
 - construct + outcome

@@ -31,6 +31,8 @@ Extract:
 
 Follow the [shared literature search](../shared-references/business-literature-search.md) even for a standalone check. Record the original comparison and the evidence that would rule out the proposed contribution. Expand field terminology, search across sources, relax incidental constraints when matches are sparse, and follow both references and later citations of promising seeds.
 
+For Chinese institutions or Chinese scholarship, run its Chinese literature discovery section within scope. Report the actual CNKI route and outcome separately from independent Chinese indexes, journal sites and thesis repositories. Explain how any missing coverage affects the verdict.
+
 Start with exact and near-exact combinations:
 
 - treatment + outcome

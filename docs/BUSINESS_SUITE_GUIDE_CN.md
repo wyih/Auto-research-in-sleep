@@ -1,4 +1,4 @@
-# Business Research Suite 使用指南(学生版)
+# Business Research Suite v0.14.2 使用指南（学生版）
 
 这套件把一篇商科论文(会计、金融、管理、经济)的整个流程拆成一串 skill,你在 Kimi Code、Codex、Claude Code 或 Antigravity 里用大白话驱动,它逐步带你走完:
 
@@ -38,7 +38,7 @@
 - **按你的数据来源,可能需要:**
   - WRDS 账号(用美股/Compustat/CRSP 数据时)
   - CSMAR / CNRDS 账号(用中国数据时,一般走学校图书馆入口)
-  - CNKI 可访问环境(需要中文文献全文时)
+  - 使用知网高级检索或全文服务时，需要相应的访问条件。其他中文来源可以独立检索。
 
 没有这些账号也能开始:选题、查新、研究设计、写作、预审都不需要数据账号。
 
@@ -46,13 +46,15 @@
 
 ## 2. 安装(约 5 分钟)
 
-打开终端,逐条执行:
+**用老师发的 ZIP 安装时**，先解压到准备长期保留的目录，进入含 `tools` 的那一层，跳过克隆和切换标签，按下方客户端命令安装。安装后保留套件目录，项目里的链接会指向它。
+
+**用 Git 安装时**，确认 GitHub 已发布对应标签后，在终端执行以下命令。
 
 ```bash
 # 1. 克隆仓库并切到本 release
 git clone https://github.com/wyih/Auto-research-in-sleep.git
 cd Auto-research-in-sleep
-git checkout business-research-suite-v0.14.1
+git checkout business-research-suite-v0.14.2
 ```
 
 **Kimi Code 用户:**
@@ -101,6 +103,12 @@ ls ~/my-thesis/.agents/skills
 ```
 
 本版安装应该看到 29 个条目,其中包括 `business-research-suite`、`business-research-pipeline`、`business-prereview` 等 28 个 skill 加一个 `shared-references`。Claude Code 线装在 `~/my-thesis/.claude/skills`,条目相同。
+
+**验证引用追踪组件**　查新和综述共用随包安装的 [OpenAlex 引用追踪组件](../skills/shared-references/openalex-citation-snowball/README.md)。只需 Python 3.9 或更新版本，无需另装个人技能、第三方 Python 包或预先配置密钥。在论文项目目录里执行以下命令，看到 `--seed` 和 `--limit` 即表示脚本可调用。Claude Code 将 `.agents` 换为 `.claude`，Windows 将 `python3` 换为 `py -3`。
+
+```bash
+python3 .agents/skills/shared-references/openalex-citation-snowball/build_citation_graph.py --help
+```
 
 **按需安装附加入口:** 默认商科组保留 28 个 skill。需要开发研究工具、核对参考文献字段或使用公共网页检索备选时,分别追加 `research-implement-feature`、`citation-crosscheck` 或 `keenable-search`。例如,给已安装的 Codex 项目添加公共检索:
 
@@ -173,6 +181,12 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 查新会把选题里的用语换成论文常用的术语，用工作论文、学术索引或期刊交叉检索。初查结果太少时，先放宽地区、年份、方法等条件，再沿相关论文的参考文献和后续引用追查。报告会列出实际检索式、来源、放宽过的条件、引文线索和未查清的部分。指定只查某个文献库时，检索会留在该范围内。
 
+涉及中国制度或需要查中文论文时，查新和综述会在授权范围内优先尝试知网高级检索，先查主题，再换篇名、关键词或摘要，分开检查期刊和学位论文。查题录无需下载全文。报告会区分知网库内实际检索、网页搜索和访问受限，说明哪些筛选条件真正生效。单独请求网页遇到 403，不能据此判断已授权浏览器能否使用知网。
+
+如果知网需要登录、访问被拒或当前页面有真正阻断检索的验证码，会记录阻碍并继续查可用的国家哲学社会科学文献中心、万方或维普，再到期刊官网、高校学位库和中文引文中核对。即使知网可用，也会交叉核对其他允许的来源。限定文献库或封闭语料时始终遵守指定范围。
+
+查新和综述会选少量最相关的论文，用 DOI、OpenAlex 编号或完整题名核对身份，分别追踪参考文献和后续引用。遇到同名、限流、无权限或引文缺失，保留可核记录，转查期刊和其他获准来源。中文论文还会在知网匹配的详情页查看引文网络，分别报告参考文献和引证文献。只有标题、打不开列表和明确为零要分开记录。
+
 阅读报告时，先看最接近的研究比较了谁、衡量谁的结果、在什么时间衡量。例如，已有研究只考察顾客的购买意愿，仍需单独核对是否有人研究了实际购买。报告还会分列理论预测和文献综述。有人提出过某种解释，和有人实际检验过它，对选题的影响不同。综述提出的研究方向也要核对后续进展。
 
 你提供的论文是检索线索。查新会按研究问题的接近程度和证据质量排序，说明同类比较、其他场景、相同结果的不同解释分别覆盖了什么。形成初步判断后，还会换一组术语或学科索引，不带已知作者和题名，再查一次最可能推翻这一判断的证据。报告会说明补查是否改变结论，以及哪些方向因访问受限仍有遗漏风险。
@@ -222,6 +236,8 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 ## 7. 以后怎么升级
 
+**从 v0.14.1 升到 v0.14.2**　如果使用 ZIP，请保留原目录备份，将解压后的新版放在安装时使用的同一路径，在新版根目录执行下方对应的 `--reconcile` 命令。若使用 Git，等新版标签发布后再切换。重开客户端，在论文项目运行上面的 `--help` 检查。只更新聊天提示词不会安装脚本。
+
 ```bash
 cd Auto-research-in-sleep
 bash tools/smart_update_kimi.sh --apply --project ~/my-thesis
@@ -232,7 +248,10 @@ bash tools/smart_update_kimi.sh --apply --project ~/my-thesis
 ```bash
 cd Auto-research-in-sleep
 git fetch origin --tags
-git checkout business-research-suite-v0.14.1
+git checkout business-research-suite-v0.14.2
+
+# Kimi Code 线:
+bash tools/install_aris_kimi.sh ~/my-thesis --groups business-research --reconcile --skip-new
 
 # Codex / Antigravity 线:
 bash tools/install_aris_codex.sh ~/my-thesis --groups business-research --reconcile --skip-new
@@ -267,6 +286,8 @@ bash tools/install_aris.sh ~/my-thesis --platform claude --uninstall
 - **想知道审稿意见可信吗** → 审阅类 skill 默认是同族模型互审,结果诚实标注 `same-family / provisional`;需要跨族复审时,按 `docs/KIMI_ADAPTATION.md` 注册 `mcp-servers/llm-chat`。
 
 ## 近期技能增补
+
+**v0.14.2** 为查新和文献综述接入知网高级检索、中文引文网络和随包安装的 OpenAlex 双向引用追踪。默认 28 个技能，引用追踪组件位于共享目录。
 
 **v0.14.1** 修复查新容易漏掉异名研究和相邻领域论文的问题。查新、文献版图和引文匹配共用[检索规则](../skills/shared-references/business-literature-search.md)。完整研究流程会保留查新的证据和未决问题。默认仍安装 28 个技能。
 

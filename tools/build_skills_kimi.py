@@ -51,6 +51,7 @@ DEST_ROOT = SKILLS_ROOT / "skills-kimi"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sync_business_portable_mirror import (  # noqa: E402
+    PORTABLE_COMPONENTS,
     PORTABLE_REFERENCES,
     PORTABLE_SKILLS,
     included_files,
@@ -1064,7 +1065,7 @@ def expected_files() -> dict[str, bytes]:
             put(f"{name}/{rel}", data)
 
     # 2. Portable shared references: byte-for-byte from canonical skills/.
-    for name in PORTABLE_REFERENCES:
+    for name in PORTABLE_REFERENCES + PORTABLE_COMPONENTS:
         source = SKILLS_ROOT / "shared-references" / name
         if not source.is_file():
             problems.append(f"missing canonical reference: skills/shared-references/{name}")

@@ -30,6 +30,88 @@ def test_discovery_modes_reach_the_same_installed_rules(package):
     assert (package / SEARCH).read_bytes() == (SKILLS / SEARCH).read_bytes()
 
 
+def chinese_discovery(package):
+    text = (package / SEARCH).read_text(encoding="utf-8")
+    return text.split("## Chinese literature discovery\n", 1)[1].split("\n## ", 1)[0]
+
+
+def test_chinese_discovery_resolves_packaged_recipe_and_authorized_bridge(package):
+    route = chinese_discovery(package)
+    links = re.findall(r"\]\((\.\./[^)]+)\)", route)
+    for target in ("fulltext-acquire/references/cnki.md", "browser-session-bridge/SKILL.md"):
+        path = package / target
+        assert any(((package / SEARCH).parent / link).samefile(path) for link in links)
+    bridge = (package / "browser-session-bridge/SKILL.md").read_text(encoding="utf-8")
+    for reason in ("browser_required_reason", "authenticated_session", "protected_schema"):
+        assert reason in route and reason in bridge
+    assert "Skip external discovery for a closed corpus" in route
+    assert "Try CNKI Advanced Search first when permitted" in route
+    assert "current host adapter" in route
+    assert not re.search(r"mcp__|browser_navigate|chrome_navigate|evaluate_script", route)
+
+
+def test_chinese_metadata_search_ends_before_acquisition(package):
+    route = chinese_discovery(package)
+    recipe = package / "fulltext-acquire/references/cnki.md"
+    text = recipe.read_text(encoding="utf-8")
+    assert (recipe.parent / "../../shared-references/business-literature-search.md").samefile(package / SEARCH)
+    for heading in ("Advanced Search", "Pagination And Sorting", "Challenge Detection", "Detail Verification"):
+        assert heading in route and f"## {heading}" in text
+    for field in ("主题", "篇名", "关键词", "摘要", "Boolean", "publication years", "degree theses"):
+        assert field in route
+    assert "No download, export or login submission" in route
+    assert "metadata-only discovery" in text and "Do not enter PDF Download" in text
+    assert "https://kns.cnki.net/kns8s/AdvSearch" in text
+    assert "fresh rows or a visible zero-result message" in text
+    assert "For acquisition, search the exact frozen title first" in text
+
+
+def test_cnki_detail_verifies_the_destination_tab(package):
+    recipe = (package / "fulltext-acquire/references/cnki.md").read_text(encoding="utf-8")
+    detail = recipe.split("## Detail Verification", 1)[1].split("\n## ", 1)[0]
+    assert "Wait for the results to refresh" in recipe
+    steps = [
+        "current tab IDs", "visible title link once", "List tabs again",
+        "ID and matching title", "bind to that tab", "confirm the frozen title",
+    ]
+    positions = [detail.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert "search tab itself navigated" in detail
+    assert "no unique destination" in detail and "Do not click the title again" in detail
+
+
+def test_bundled_snowball_preserves_chinese_citation_checks(package):
+    route = chinese_discovery(package)
+    for signal in ("引文网络", "参考文献 (backward)", "引证文献 (forward)",
+                   "explicit zero", "unreadable list", "failed access",
+                   "OpenAlex alone cannot replace Chinese indexes"):
+        assert signal in route
+    procedure = (package / SEARCH).read_text(encoding="utf-8")
+    trace = procedure.split("**Trace both directions.**", 1)[1].split("**Verify and consolidate.**", 1)[0]
+    for signal in ("external search is permitted", "openalex-citation-snowball/README.md",
+                   "build_citation_graph.py", "expand only a unique match",
+                   "references and citers", "request fails", "graph is sparse",
+                   "authorized Google Scholar", "Chinese citation checks"):
+        assert signal in trace
+    for name in ("README.md", "build_citation_graph.py"):
+        rel = Path("shared-references/openalex-citation-snowball") / name
+        assert (package / rel).read_bytes() == (SKILLS / rel).read_bytes()
+
+
+def test_chinese_search_records_real_access_and_continues_independently(package):
+    route = chinese_discovery(package)
+    for evidence in (
+        "static HTTP 403 concerns that request only", "site:cnki.net", "never a CNKI database search",
+        "explicit empty result", "unavailable binding", "login gate", "access denial", "unapplied filter",
+        "intersecting the viewport and blocking", "hidden or offscreen", "immediately continue",
+        "Never bypass controls", "Redact account and session data", "even after success",
+        "国家哲学社会科学文献中心", "万方", "维普", "official journal archives", "university thesis repositories",
+        "Chinese references and citing papers", "native index query", "records screened",
+        "citation-only lead", "retained evidence and exclusions",
+    ):
+        assert evidence in route
+
+
 def test_sparse_search_expands_while_screening_keeps_original_comparison():
     search = (SKILLS / SEARCH).read_text(encoding="utf-8")
     for action in (

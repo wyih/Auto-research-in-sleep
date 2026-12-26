@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-from sync_business_portable_mirror import PORTABLE_SKILLS, REPO_ROOT
+from sync_business_portable_mirror import PORTABLE_COMPONENTS, PORTABLE_SKILLS, REPO_ROOT
 
 LATEST = "https://api.github.com/repos/wyih/Auto-research-in-sleep/releases/latest"
 TAG = r"business-research-suite-v[0-9]+\.[0-9]+\.[0-9]+"
@@ -42,6 +42,11 @@ def validate(root: Path) -> list[str]:
             if rev != "suite" and (not re.fullmatch("[a-f0-9]{7,40}", rev) or rev not in attribution):
                 issues.append(f"{name}: unknown source revision {rev}")
     for directory in ("skills", "skills/skills-codex", "skills/skills-kimi"):
+        for name in PORTABLE_COMPONENTS:
+            path = root / directory / "shared-references" / name
+            source = root / "skills/shared-references" / name
+            if not path.is_file() or not source.is_file() or path.read_bytes() != source.read_bytes():
+                issues.append(f"{directory}: missing or changed shared component {name}")
         for name in PORTABLE_SKILLS:
             skill = root / directory / name / "SKILL.md"
             if not skill.is_file():

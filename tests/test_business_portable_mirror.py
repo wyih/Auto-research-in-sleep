@@ -37,6 +37,7 @@ def test_codex_overrides_preserve_shared_updates(tmp_path: Path, monkeypatch) ->
         "OVERRIDES_ROOT": overrides,
         "PORTABLE_SKILLS": ("demo",),
         "PORTABLE_REFERENCES": ("routing.md",),
+        "PORTABLE_COMPONENTS": ("lookup/run.py",),
     }.items():
         monkeypatch.setattr(mirror, name, value)
 
@@ -44,6 +45,7 @@ def test_codex_overrides_preserve_shared_updates(tmp_path: Path, monkeypatch) ->
         source / "demo/SKILL.md": "shared instructions",
         source / "demo/scripts/run.py": "shared helper v1",
         source / "shared-references/routing.md": "shared routing",
+        source / "shared-references/lookup/run.py": "shared component",
         package / "shared-references/writing-principles.md": "upstream writing rules",
         overrides / "demo/SKILL.md": "Codex instructions",
         overrides / "shared-references/routing.md": "Codex routing",
@@ -56,6 +58,7 @@ def test_codex_overrides_preserve_shared_updates(tmp_path: Path, monkeypatch) ->
     assert mirror.check() == []
     assert (package / "demo/SKILL.md").read_text() == "Codex instructions"
     assert (package / "shared-references/routing.md").read_text() == "Codex routing"
+    assert (package / "shared-references/lookup/run.py").read_text() == "shared component"
     assert (source / "demo/SKILL.md").read_text() == "shared instructions"
 
     (source / "demo/scripts/run.py").write_text("shared helper v2")
