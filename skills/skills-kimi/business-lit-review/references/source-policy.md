@@ -19,6 +19,8 @@
 
 ## Search Layering
 
+For discovery, follow the [shared literature search](../../shared-references/business-literature-search.md) within the permitted scope. Use the combinations below as starting points.
+
 Search by combinations:
 
 - construct + outcome

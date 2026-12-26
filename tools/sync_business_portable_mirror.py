@@ -59,6 +59,7 @@ PORTABLE_REFERENCES = (
     "business-feasibility-gates.md",
     "business-handoff-schemas.md",
     "business-helper-resolution.md",
+    "business-literature-search.md",
     "business-mode-registry.md",
     "business-method-routing.md",
     "business-empirical-diagnostics.md",

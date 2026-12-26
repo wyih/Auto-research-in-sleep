@@ -3,7 +3,7 @@
 Parity contract with skills/skills-codex (see tests/test_codex_skill_mirror.py):
 
 - same skill-name set and same shared-reference name set;
-- the 28 portable business skills + 13 portable shared references are
+- the 28 portable business skills + 14 portable shared references are
   byte-for-byte identical to canonical skills/ (same source set as
   tools/sync_business_portable_mirror.py);
 - non-portable files carry no Codex residue (the generator refuses to emit
@@ -114,7 +114,7 @@ def test_kimi_skill_set_matches_codex_line() -> None:
 def test_kimi_shared_reference_set_matches_codex_line() -> None:
     codex_refs = {p.name for p in (CODEX_SKILLS / "shared-references").glob("*.md")}
     kimi_refs = {p.name for p in (KIMI_SKILLS / "shared-references").glob("*.md")}
-    assert len(codex_refs) == 45
+    assert len(codex_refs) == 46
     assert kimi_refs == codex_refs
 
 
@@ -122,7 +122,7 @@ def test_kimi_portable_set_is_byte_identical_to_canonical() -> None:
     """The portable business suite must not diverge between canonical,
     skills-codex, and skills-kimi — all three are byte-for-byte copies."""
     assert len(PORTABLE_SKILLS) == 28
-    assert len(PORTABLE_REFERENCES) == 13
+    assert len(PORTABLE_REFERENCES) == 14
     for name in PORTABLE_SKILLS:
         assert included_files(MAIN_SKILLS / name) == included_files(KIMI_SKILLS / name), name
     for name in PORTABLE_REFERENCES:

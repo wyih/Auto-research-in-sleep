@@ -6,9 +6,9 @@ sibling of `skills/skills-codex/`.
 ## Scope
 
 - Base mirror coverage: all `115` mainline skills under `skills/`
-- Support directory: `shared-references/`, with all `45/45` mainline reference
+- Support directory: `shared-references/`, with all `46/46` mainline reference
   names mirrored
-- The 28 business portable skills and 13 portable shared references are
+- The 28 business portable skills and 14 portable shared references are
   byte-for-byte copies of the canonical `skills/` tree (the same source set as
   `tools/sync_business_portable_mirror.py`). Everything else is converted from
   `skills/skills-codex/` by `tools/build_skills_kimi.py`; regeneration is

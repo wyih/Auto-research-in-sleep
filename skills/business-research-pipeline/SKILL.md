@@ -122,11 +122,11 @@ Output:
 
 ### Stage 4: Novelty Check
 
-Run `business-novelty-check` on the top idea.
+Run `business-novelty-check` on the top idea. Carry its search coverage, verified overlaps and gaps into the decision checkpoint. An `uncertain` verdict leaves novelty unresolved in later design and writing.
 
 Output:
 
-- novelty verdict
+- `BUSINESS_NOVELTY_CHECK.md` with the novelty verdict and its evidence
 - risky framing to avoid
 - closest working papers
 

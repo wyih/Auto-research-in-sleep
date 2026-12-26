@@ -22,7 +22,7 @@ from tools import sync_business_portable_mirror as mirror
 
 def test_portable_business_mirror_matches_sources_and_overrides() -> None:
     assert len(PORTABLE_SKILLS) == 28
-    assert len(PORTABLE_REFERENCES) == 13
+    assert len(PORTABLE_REFERENCES) == 14
     assert check() == []
 
 
@@ -85,7 +85,7 @@ def test_portable_business_mirror_check_is_cli_runnable() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert "28 skills, 13 references" in result.stdout
+    assert "28 skills, 14 references" in result.stdout
 
 
 def test_business_research_catalog_group_is_exact_portable_set() -> None:

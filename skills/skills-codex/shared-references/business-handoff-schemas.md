@@ -17,6 +17,18 @@ Required:
 - `construct_measure_comparisons` when fulltext synthesis was run
 - `agreement_conflict_diagnosis` when fulltext synthesis was run
 
+## BUSINESS_NOVELTY_CHECK.md
+
+Required for a pipeline handoff:
+
+- verdict and the claim being assessed
+- closest studies, versions, evidence locations, overlap and remaining contribution
+- implications of theory and reviews for the claimed contribution, including any unresolved leads
+- search coverage by research line, including source queries, expansion, citation trails, the challenge to the provisional contribution and stopping reason
+- safe and risky framing, gaps and next action
+
+Carry `uncertain` forward when coverage is insufficient. Mark missing handoff fields `HANDOFF_INCOMPLETE`.
+
 ## LITERATURE_EVIDENCE_MATRIX.md
 
 Required per core fulltext paper:

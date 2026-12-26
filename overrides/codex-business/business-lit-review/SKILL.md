@@ -32,7 +32,7 @@ Load only the reference needed for the current task:
 Use `reference_match` when the task is to find references for a specific manuscript passage. Use `map` by default when the corpus is still being discovered. Use `fulltext_synthesis` when the request asks what papers actually do, how constructs are measured, how variables are calculated, why findings differ, or when verified method cards already exist.
 
 - `reference_match`: decompose the passage, find claim-matched sources, verify their evidence and versions, and return usable citation wording. Follow `references/reference-match.md` and the matching output template, then stop when that request is complete. The map/fulltext-synthesis workflow and artifact requirements below apply to their respective modes.
-- `map`: discover, deduplicate, position, and assign `fulltext_status`.
+- `map`: follow the [shared literature search](../shared-references/business-literature-search.md) within the authorized scope, deduplicate, position, and assign `fulltext_status`. Include the compact search record alongside unresolved gaps.
 - `fulltext_synthesis`: consume verified `METHOD_CARD` artifacts, spot-check material claims against local PDFs, and produce a cross-paper evidence matrix plus grounded synthesis.
 
 Do not let abstract-only rows supply method, variable-construction, or result-detail claims in `fulltext_synthesis` mode.

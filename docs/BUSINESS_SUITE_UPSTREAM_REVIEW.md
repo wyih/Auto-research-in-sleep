@@ -1,5 +1,9 @@
 # Business Research Suite 外部来源更新核对
 
+## v0.14.1 · 2026-12-26
+
+本次补丁复用套件已有的引文匹配方法，未引入新的外部依赖或更新上游版本。[共享检索规则](../skills/shared-references/business-literature-search.md)适用于查新、文献版图和引文匹配。查新增加检索充分性判断，工作论文与正式版本按研究去重。安装包和查新交接要求由 [test_business_literature_search.py](../tests/test_business_literature_search.py) 离线检查。线上检索效果需另用未提供答案的题目实测。
+
 ## v0.14.0 · 2026-12-26
 
 本版汇总 12 月 19 日和 26 日两轮核对。版本号对应发布的套件，各来源的采用版本见[维护表](BUSINESS_SUITE_MAINTENANCE.tsv)。
@@ -91,7 +95,7 @@
 
 [维护表](BUSINESS_SUITE_MAINTENANCE.tsv) 每个默认技能一行。`package_checked` 是安装、清单和文件检查日期。`behavior_checked` 只记录实际运行相应功能样例的日期，横线表示没有单独记录。规则测试只能验证指令是否保留。更新日期时附上真实检查依据，不能用文件修改时间代替。`source_revisions` 对应[来源记录](../skills/shared-references/business-source-attribution.md)和历史版本。`suite` 表示由本项目维护。
 
-在仓库根目录运行 `python3 tools/check_business_release.py`，核对每个技能的维护记录、来源、主文件和本地引用。发布后运行 `python3 tools/check_business_release.py --github-latest`，比对 GitHub 当前公开 Release、安装指南和本地文件。离线时用 `--published-tag business-research-suite-v0.14.0` 比较已获取的标签。离线检查不能证明 GitHub 已正式发布。
+在仓库根目录运行 `python3 tools/check_business_release.py`，核对每个技能的维护记录、来源、主文件和本地引用。发布后运行 `python3 tools/check_business_release.py --github-latest`，比对 GitHub 当前公开 Release、安装指南和本地文件。离线时用 `--published-tag business-research-suite-v0.14.1` 比较已获取的标签。离线检查不能证明 GitHub 已正式发布。
 
 ## 2026-11-02 历史记录
 

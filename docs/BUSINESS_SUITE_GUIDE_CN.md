@@ -52,7 +52,7 @@
 # 1. 克隆仓库并切到本 release
 git clone https://github.com/wyih/Auto-research-in-sleep.git
 cd Auto-research-in-sleep
-git checkout business-research-suite-v0.14.0
+git checkout business-research-suite-v0.14.1
 ```
 
 **Kimi Code 用户:**
@@ -169,6 +169,16 @@ kimi        # Kimi Code 用户;Codex 用户用 codex;Claude Code 用户用 claud
 
 ---
 
+### 怎样读查新结论
+
+查新会把选题里的用语换成论文常用的术语，用工作论文、学术索引或期刊交叉检索。初查结果太少时，先放宽地区、年份、方法等条件，再沿相关论文的参考文献和后续引用追查。报告会列出实际检索式、来源、放宽过的条件、引文线索和未查清的部分。指定只查某个文献库时，检索会留在该范围内。
+
+阅读报告时，先看最接近的研究比较了谁、衡量谁的结果、在什么时间衡量。例如，已有研究只考察顾客的购买意愿，仍需单独核对是否有人研究了实际购买。报告还会分列理论预测和文献综述。有人提出过某种解释，和有人实际检验过它，对选题的影响不同。综述提出的研究方向也要核对后续进展。
+
+你提供的论文是检索线索。查新会按研究问题的接近程度和证据质量排序，说明同类比较、其他场景、相同结果的不同解释分别覆盖了什么。形成初步判断后，还会换一组术语或学科索引，不带已知作者和题名，再查一次最可能推翻这一判断的证据。报告会说明补查是否改变结论，以及哪些方向因访问受限仍有遗漏风险。
+
+只有比较过最接近的证据、能说明实质增量时，才会给出 `clear`。检索不足以支撑判断时，报告会给出 `uncertain` 和下一步需要补查的内容。已有可靠证据直接涵盖核心主张时，会明确指出哪项主张已被研究过。
+
 ### 从分析脚本核对到正文
 
 - **检查面板结构**　在估计固定效应、构造滞后项或开展事件研究前，可用 `data-analysis-bridge/scripts/check_panel_structure.py` 检查 CSV/TSV 面板（支持 `.gz`）。脚本核对主键是否重复或为空、观测期内是否断档，并分别报告单期单位占全部单位和去重后观测的比例。单期单位不提供组内变异，实际删除数以估计样本为准。
@@ -222,7 +232,7 @@ bash tools/smart_update_kimi.sh --apply --project ~/my-thesis
 ```bash
 cd Auto-research-in-sleep
 git fetch origin --tags
-git checkout business-research-suite-v0.14.0
+git checkout business-research-suite-v0.14.1
 
 # Codex / Antigravity 线:
 bash tools/install_aris_codex.sh ~/my-thesis --groups business-research --reconcile --skip-new
@@ -257,6 +267,8 @@ bash tools/install_aris.sh ~/my-thesis --platform claude --uninstall
 - **想知道审稿意见可信吗** → 审阅类 skill 默认是同族模型互审,结果诚实标注 `same-family / provisional`;需要跨族复审时,按 `docs/KIMI_ADAPTATION.md` 注册 `mcp-servers/llm-chat`。
 
 ## 近期技能增补
+
+**v0.14.1** 修复查新容易漏掉异名研究和相邻领域论文的问题。查新、文献版图和引文匹配共用[检索规则](../skills/shared-references/business-literature-search.md)。完整研究流程会保留查新的证据和未决问题。默认仍安装 28 个技能。
 
 **v0.14.0** 仍默认安装 28 个技能。指南开头按「单点试用」「完整实证论文」「高阶核查与工具」提供三条上手路径。
 

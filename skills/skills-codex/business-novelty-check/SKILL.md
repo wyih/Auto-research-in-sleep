@@ -29,7 +29,9 @@ Extract:
 
 ### Step 2: Search Close Substitutes
 
-Search exact and near-exact combinations:
+Follow the [shared literature search](../shared-references/business-literature-search.md) even for a standalone check. Record the original comparison and the evidence that would rule out the proposed contribution. Expand field terminology, search across sources, relax incidental constraints when matches are sparse, and follow both references and later citations of promising seeds.
+
+Start with exact and near-exact combinations:
 
 - treatment + outcome
 - setting + construct
@@ -37,11 +39,13 @@ Search exact and near-exact combinations:
 - mechanism + journal field
 - author/title variants from SSRN and NBER
 
-Use `business-lit-review` for broad discovery when the nearby literature is unclear.
+Run the separate review and theory searches in the shared procedure. For each main comparison, check what has been predicted, tested and synthesized. Reuse a literature map when available and fill its gaps. Call `business-lit-review` for broader discovery when helpful.
+
+Challenge the provisional contribution with a fresh search that omits seed titles, authors and distinctive sample filters. Use a different vocabulary or disciplinary index. Look specifically for work that would erase or narrow the remaining difference. Stay within explicit user limits. Record what this pass changed and reopen any line where new evidence matters.
 
 ### Step 3: Classify Overlap
 
-For each close paper, classify:
+Compare the actual contrast, unit, outcome, timing and mechanism against the original idea. Record where the evidence was checked and what remains unknown. Keep studies found under relaxed criteria visible even if they address only part of the question. For each close paper, classify:
 
 - `same_question_same_design`
 - `same_question_different_design`
@@ -50,15 +54,23 @@ For each close paper, classify:
 - `same_mechanism_different_context`
 - `adjacent_only`
 
+Rank by substantive overlap and evidence quality. Explain why the closest studies are closer than other candidates, including any supplied examples. When different papers cover different parts, identify what they jointly establish and which comparison remains untested. Do not infer a contribution solely from the absence of one paper combining every feature.
+
 ### Step 4: Decide Novelty
 
-Return one verdict:
+Apply the following rules in order. Return one verdict for the proposed claim.
+
+1. A verified study that already makes the central claim supports `blocked` even if other searches remain incomplete. Show the decisive evidence and report remaining gaps.
+2. Otherwise return `uncertain` if coverage is insufficient or a material gap could change the verdict. This includes an empty search, no verifiable comparison, a restricted corpus used to infer field-wide novelty, missing search steps or an unresolved close substitute. A review's call for more research does not establish that the question remains open. State what would resolve it.
+3. Only with adequate coverage, compare the remaining contribution with verified closest studies. Require a concrete, meaningful difference for `clear`. A new combination of filters alone cannot justify it.
+
+Verdicts:
 
 - `clear`: a meaningful contribution remains
 - `narrow`: contribution exists but must be framed tightly
 - `crowded`: several close papers force a design or theory pivot
 - `blocked`: a close paper already makes the central claim
-- `uncertain`: metadata or access gaps require manual verification
+- `uncertain`: search coverage or evidence is insufficient for a reliable judgment
 
 ## Output
 
@@ -68,9 +80,20 @@ Use:
 # Business Novelty Check
 
 ## Verdict
+State the claim, the most consequential prior evidence and what contribution, if any, remains.
 
 ## Closest Papers
-| Paper | Status | Overlap Type | What It Already Does | Remaining Delta |
+| Paper / Version | Status | Overlap Type | What It Already Does | Remaining Delta | Evidence Location |
+|---|---|---|---|---|---|
+
+## Theory and Reviews
+Name the relevant theoretical papers and reviews with a source link and their implications for the claim. Distinguish predictions, research agendas and empirical tests. If none were verified, report the routes checked and open leads.
+
+## Search Coverage
+| Research line | Closest evidence or gap | Effect on novelty | Stopping reason or next search |
+|---|---|---|---|
+
+Summarize scope and date, terminology, queries by source, relaxed constraints, backward and forward trails, version checks and the fresh search's effect. Keep the main report selective. Put long query logs and supporting leads in an appendix when useful.
 
 ## Safe Framing
 
@@ -85,7 +108,7 @@ Use:
 
 - For local tasks, complete only the requested stage and mark downstream gaps as next-stage inputs.
 - Include working papers in the novelty judgment.
-- Treat same authors with changed titles as the same project until evidence says otherwise.
+- Check title variants against the underlying study before merging records. Shared authors alone do not establish identity.
 - Distinguish setting novelty from theoretical novelty.
 - Preserve uncertainty when full PDFs or appendices are inaccessible.
 - Recommend a pivot when the remaining delta is a footnote.

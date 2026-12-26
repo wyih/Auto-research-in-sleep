@@ -12,9 +12,9 @@ Create a compact claim map with stable claim IDs, the assertion needing support,
 
 Follow [source policy](source-policy.md), starting with the user's library and existing project evidence. Reuse verified method cards or source notes when they cover the exact claim and version. Choose external routes by field: SSRN is useful for accounting/finance, NBER and RePEc for relevant economics claims, and broad indexes plus field journals/publishers for management and other business fields.
 
-Search each relationship, mechanism, definition, or contribution claim separately. Translate concepts into the literature's terminology and use mechanism synonyms, foundational theory, or adjacent fields when they address the unresolved assertion. Include queries without a directional verb to find null or opposite results, and search competing explanations when the passage needs literature dialogue.
+Follow the [shared literature search](../../shared-references/business-literature-search.md) separately for each relationship, mechanism, definition or contribution claim. Look for foundational theory and competing explanations when relevant. Check strong field journals and recent publisher results within the user's search limits. Keep the original claim fixed.
 
-Expand promising seeds through references and later citations using available discovery providers. Read the relevant citing text before assigning a support or contrast role. Supplement broad discovery with targeted searches of strong relevant journals and recent publisher results. Keep compact notes linking queries/seeds to claim IDs and remaining gaps; distinguish retrieved records, distinct studies screened, and source sections actually read when reporting recorded counts.
+Read the relevant citing text before assigning a support or contrast role. Link search notes to claim IDs. Distinguish retrieved records, distinct studies screened and source sections actually read when reporting counts.
 
 ## Verify The Citation Use
 

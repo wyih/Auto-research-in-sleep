@@ -1,5 +1,9 @@
 # Source attribution for business research adaptations
 
+## Business Research Suite v0.14.1
+
+The [shared search procedure](business-literature-search.md) builds on the suite's [reference matching](#reference-matching) workflow. This patch adds staged query expansion, evidence requirements for novelty verdicts and a record of search coverage. It introduces no new upstream dependency.
+
 ## Business Research Suite v0.14.0
 
 The [source review](https://github.com/wyih/Auto-research-in-sleep/blob/business-research-suite-v0.14.0/docs/BUSINESS_SUITE_UPSTREAM_REVIEW.md) covers both December updates. The revisions below identify the material adapted for this release.

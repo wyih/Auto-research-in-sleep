@@ -5,7 +5,7 @@ Codex-native mirror and adaptation layer for the main ARIS `skills/` package.
 ## Scope
 
 - Base mirror coverage: all `115` mainline skills under `skills/`
-- Support directory: `shared-references/`, with all `45/45` mainline reference names mirrored
+- Support directory: `shared-references/`, with all `46/46` mainline reference names mirrored
 - The 28 business empirical-research skills are generated from shared sources plus file-level Codex overrides by `tools/sync_business_portable_mirror.py`. Every model selected inside Codex consumes the same package through `.agents/skills` and the same native plugin surface.
 - Default reviewer contract for reviewer-heavy skills:
   - round 1: `spawn_agent`
